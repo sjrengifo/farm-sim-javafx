@@ -12,7 +12,7 @@ public class StardewValleyMain extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(StardewValleyMain.class.getResource("game-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
+        Scene scene = new Scene(fxmlLoader.load(), 800, 600);
         stage.setTitle("Stardew Valley");
         stage.setScene(scene);
         stage.setOnCloseRequest(event -> {

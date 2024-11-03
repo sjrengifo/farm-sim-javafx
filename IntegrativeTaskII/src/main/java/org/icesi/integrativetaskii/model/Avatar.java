@@ -29,7 +29,7 @@ public class Avatar {
     public Avatar(Canvas canvas){
         this.canvas = canvas;
         this.graphicsContext = canvas.getGraphicsContext2D();
-        position = new Position(100, 100);
+        position = new Position(100, 450);
         idles = new ArrayList<>();
         runs = new ArrayList<>();
 

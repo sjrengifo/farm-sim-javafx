@@ -1,49 +1,69 @@
 package org.icesi.integrativetaskii.screens;
 
 import javafx.scene.canvas.Canvas;
-import javafx.scene.input.KeyCode;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.paint.Color;
-import org.icesi.integrativetaskii.control.StardewValleyMainController;
-import org.icesi.integrativetaskii.model.*;
-import org.icesi.integrativetaskii.util.*;
+import org.icesi.integrativetaskii.model.Avatar;
 
 public class InitialScreen extends BaseScreen {
 
+    private final int[][] mapMatrix;
     private Avatar avatar;
 
     public InitialScreen(Canvas canvas) {
         super(canvas);
-        this.avatar = new Avatar(super.canvas);
-    }
 
-    @Override
-    public void paint(){
-        super.gc.setFill(Color.BLACK);
-        super.gc.fillRect(0, 0, super.canvas.getWidth(), super.canvas.getHeight());
-        avatar.paint();
-
-        IDistance iDistance = (from, to) -> {
-            return Math.sqrt(
-                    Math.pow(from.getX() - to.getX(), 2) +
-                            Math.pow(from.getY() - to.getY(), 2)
-            );
+        this.mapMatrix = new int[][]{
+                {1, 1, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 0},
+                {0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 0, 0},
+                {0, 0, 1, 1, 0, 0, 2, 2, 2, 0, 0, 0, 0},
+                {0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0},
+                {0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0},
+                {0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0},
+                {0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1},
+                {0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1},
+                {2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1},
+                {2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1}
         };
 
+        // Initialize the avatar
+        this.avatar = new Avatar(canvas);
     }
 
     @Override
-    public void onKeyPressed(KeyEvent event){
-        avatar.setOnKeyPressed(event);
+    public void paint() {
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        if (event.getCode() == KeyCode.SPACE){
-            StardewValleyMainController.SCREEN = 1;
+        // Render the map
+        int blockSize = 64;
+        for (int row = 0; row < mapMatrix.length; row++) {
+            for (int col = 0; col < mapMatrix[row].length; col++) {
+                Image blockImage = getBlockImage(mapMatrix[row][col]);
+                if (blockImage != null) {
+                    gc.drawImage(blockImage, col * blockSize, row * blockSize, blockSize, blockSize);
+                }
+            }
         }
+
+        avatar.paint();
+    }
+
+    private Image getBlockImage(int blockType) {
+        return switch (blockType) {
+            case 0 -> grassBlock;
+            case 1 -> waterBlock;
+            case 2 -> rockBlock;
+            default -> null;
+        };
     }
 
     @Override
-    public void onKeyReleased(KeyEvent event){
+    public void onKeyPressed(KeyEvent event) {
+        avatar.setOnKeyPressed(event);
+    }
+
+    @Override
+    public void onKeyReleased(KeyEvent event) {
         avatar.onKeyReleased(event);
     }
-
 }
