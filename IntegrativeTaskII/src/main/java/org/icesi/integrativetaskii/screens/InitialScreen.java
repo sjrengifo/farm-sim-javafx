@@ -3,12 +3,16 @@ package org.icesi.integrativetaskii.screens;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
+import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.Avatar;
 
 public class InitialScreen extends BaseScreen {
 
     private final int[][] mapMatrix;
     private Avatar avatar;
+    private Image portalImage;
+    private int portalX = 5;
+    private int portalY = 5;
 
     public InitialScreen(Canvas canvas) {
         super(canvas);
@@ -28,6 +32,7 @@ public class InitialScreen extends BaseScreen {
 
         // Initialize the avatar
         this.avatar = new Avatar(canvas);
+        this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
     }
 
     @Override
@@ -44,8 +49,12 @@ public class InitialScreen extends BaseScreen {
                 }
             }
         }
+        gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
 
         avatar.paint();
+        if (isAvatarOnPortal()) {
+            StardewValleyMainController.SCREEN = 1;
+        }
     }
 
     private Image getBlockImage(int blockType) {
@@ -55,6 +64,14 @@ public class InitialScreen extends BaseScreen {
             case 2 -> rockBlock;
             default -> null;
         };
+    }
+
+    private boolean isAvatarOnPortal() {
+        int blockSize = 64;
+        double avatarX = avatar.getPosition().getX();
+        double avatarY = avatar.getPosition().getY();
+        return (avatarX >= portalX * blockSize && avatarX < (portalX + 1) * blockSize) &&
+                (avatarY >= portalY * blockSize && avatarY < (portalY + 1) * blockSize);
     }
 
     @Override

@@ -8,6 +8,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import org.icesi.integrativetaskii.screens.BaseScreen;
 import org.icesi.integrativetaskii.screens.InitialScreen;
+import org.icesi.integrativetaskii.screens.SecondScreen;
 
 import java.net.URL;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ public class StardewValleyMainController implements Initializable {
         this.graphicsContext = canvas.getGraphicsContext2D();
         screens = new ArrayList<>(2);
         screens.add(new InitialScreen(canvas));
+        screens.add(new SecondScreen(canvas));
 
         initActions();
 
