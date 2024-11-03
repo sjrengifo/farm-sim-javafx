@@ -5,4 +5,6 @@ module org.icesi.integrativetaskii {
 
     opens org.icesi.integrativetaskii to javafx.fxml;
     exports org.icesi.integrativetaskii;
+    exports org.icesi.integrativetaskii.control;
+    opens org.icesi.integrativetaskii.control to javafx.fxml;
 }
