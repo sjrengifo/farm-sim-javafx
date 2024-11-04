@@ -33,8 +33,8 @@ public class StardewValleyMainController implements Initializable {
         initActions();
 
         isRunning = true;
-        // Hilo
-        new Thread(() -> { // Runable -> lambda
+
+        new Thread(() -> {
             while (isRunning){
                 Platform.runLater( () -> {
                     screens.get(SCREEN).paint();

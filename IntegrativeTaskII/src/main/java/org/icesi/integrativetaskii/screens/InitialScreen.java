@@ -2,7 +2,9 @@ package org.icesi.integrativetaskii.screens;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.Avatar;
 
@@ -13,6 +15,7 @@ public class InitialScreen extends BaseScreen {
     private Image portalImage;
     private int portalX = 5;
     private int portalY = 5;
+    private AnimalManager animalManager;
 
     public InitialScreen(Canvas canvas) {
         super(canvas);
@@ -33,6 +36,7 @@ public class InitialScreen extends BaseScreen {
         // Initialize the avatar
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
+        this.animalManager = new AnimalManager();
     }
 
     @Override
@@ -52,6 +56,7 @@ public class InitialScreen extends BaseScreen {
         gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
 
         avatar.paint();
+        animalManager.drawAnimals(gc);
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
         }
@@ -77,6 +82,9 @@ public class InitialScreen extends BaseScreen {
     @Override
     public void onKeyPressed(KeyEvent event) {
         avatar.setOnKeyPressed(event);
+        if (event.getCode() == KeyCode.X) {
+            animalManager.attackNearbyAnimals(avatar.getPosition());
+        }
     }
 
     @Override

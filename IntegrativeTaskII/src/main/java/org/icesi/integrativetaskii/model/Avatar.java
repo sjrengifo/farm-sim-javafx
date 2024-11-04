@@ -48,7 +48,7 @@ public class Avatar {
 
     public void paint(){
         onMove();
-        double scaleFactor = 2.0; // Escala al 200%
+        double scaleFactor = 2.0;
 
         if(state == 0){
             graphicsContext.drawImage(idles.get(frame%3), position.getX(), position.getY(),
