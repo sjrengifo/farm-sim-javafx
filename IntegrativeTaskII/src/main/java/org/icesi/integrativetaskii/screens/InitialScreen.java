@@ -16,26 +16,30 @@ public class InitialScreen extends BaseScreen {
     private int portalX = 5;
     private int portalY = 5;
     private AnimalManager animalManager;
+    private Image scareCrow;
+    private Image tree;
 
     public InitialScreen(Canvas canvas) {
         super(canvas);
 
         this.mapMatrix = new int[][]{
                 {1, 1, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 0},
-                {0, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 0, 0},
-                {0, 0, 1, 1, 0, 0, 2, 2, 2, 0, 0, 0, 0},
-                {0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0},
-                {0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0},
-                {0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0},
-                {0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1},
-                {0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1},
-                {2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1},
-                {2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1}
+                {0, 1, 1, 1, 1, 0, 3, 2, 2, 2, 0, 3, 0},
+                {0, 4, 1, 1, 0, 4, 2, 2, 2, 0, 0, 0, 4},
+                {0, 0, 4, 3, 4, 2, 2, 2, 0, 3, 0, 3, 0},
+                {0, 3, 0, 3, 2, 2, 2, 0, 4, 4, 3, 0, 0},
+                {4, 0, 0, 2, 2, 2, 4, 0, 0, 0, 0, 3, 0},
+                {0, 4, 2, 2, 2, 0, 3, 0, 3, 0, 4, 0, 1},
+                {0, 2, 2, 2, 3, 0, 4, 0, 3, 0, 0, 1, 1},
+                {2, 2, 2, 0, 3, 0, 4, 4, 0, 0, 1, 1, 1},
+                {2, 2, 4, 0, 4, 0, 0, 0, 0, 1, 1, 1, 1}
         };
 
         // Initialize the avatar
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
+        this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
+        this.tree = new Image(getClass().getResourceAsStream("/other/tree.png"));
         this.animalManager = new AnimalManager();
     }
 
@@ -54,6 +58,10 @@ public class InitialScreen extends BaseScreen {
             }
         }
         gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
+        gc.drawImage(scareCrow, 600,200, 125, 125);
+        gc.drawImage(tree, 100,133, 125, 125);
+        gc.drawImage(tree, 30,200, 125, 125);
+        gc.drawImage(tree, 400,300, 125, 125);
 
         avatar.paint();
         animalManager.drawAnimals(gc);
@@ -67,6 +75,8 @@ public class InitialScreen extends BaseScreen {
             case 0 -> grassBlock;
             case 1 -> waterBlock;
             case 2 -> rockBlock;
+            case 3 -> secGrass;
+            case 4 -> thrGrass;
             default -> null;
         };
     }

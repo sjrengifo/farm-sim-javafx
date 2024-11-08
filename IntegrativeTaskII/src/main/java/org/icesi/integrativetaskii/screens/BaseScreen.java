@@ -12,6 +12,8 @@ public abstract class BaseScreen {
     protected Image grassBlock;
     protected Image waterBlock;
     protected Image rockBlock;
+    protected Image secGrass;
+    protected Image thrGrass;
 
     public BaseScreen(Canvas canvas) {
         this.canvas = canvas;
@@ -21,9 +23,11 @@ public abstract class BaseScreen {
     }
 
     private void loadBlockImages() {
-        grassBlock = new Image(getClass().getResourceAsStream("/blocks/grass.png"));
+        grassBlock = new Image(getClass().getResourceAsStream("/blocks/betterGrass.png"));
         waterBlock = new Image(getClass().getResourceAsStream("/blocks/water.png"));
-        rockBlock = new Image(getClass().getResourceAsStream("/blocks/ground.png"));
+        rockBlock = new Image(getClass().getResourceAsStream("/blocks/road.png"));
+        secGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
+        thrGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
     }
 
     public abstract void paint();
