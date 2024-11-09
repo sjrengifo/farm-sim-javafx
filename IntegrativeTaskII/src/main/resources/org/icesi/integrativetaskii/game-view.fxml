@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.canvas.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.icesi.integrativetaskii.control.StardewValleyMainController">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.icesi.integrativetaskii.control.StardewValleyMainController">
 
-  <children>
-    <Canvas fx:id="canvas" focusTraversable="true" height="600.0" layoutX="0.0" layoutY="0.0" width="800.0" />
-  </children>
+    <children>
+        <Canvas fx:id="canvas" focusTraversable="true" height="600.0" layoutX="0.0" layoutY="0.0" width="800.0" />
+        <HBox alignment="CENTER" cache="true" layoutX="286.0" layoutY="520.0" prefHeight="0.0" prefWidth="0.0" spacing="5.0" style="-fx-background-color: black;">
+            <children>
+                <ImageView fx:id="itemFirst" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true" />
+                <ImageView fx:id="itemSecond" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true" />
+                <ImageView fx:id="itemThird" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true" />
+                <ImageView fx:id="itemFourth" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true" />
+                <ImageView fx:id="itemFifth" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true" />
+            </children>
+            <padding>
+                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+            </padding>
+        </HBox>
+    </children>
 </AnchorPane>
