@@ -10,6 +10,7 @@ public class SecondScreen extends BaseScreen {
 
     private final int[][] mapMatrix;
     private Avatar avatar;
+    private Image tree;
 
     public SecondScreen(Canvas canvas) {
         super(canvas);
@@ -27,7 +28,9 @@ public class SecondScreen extends BaseScreen {
                 {0, 0, 0, 4, 4, 0, 4, 0, 3, 0, 0, 4, 0}
         };
 
+
         this.avatar = new Avatar(canvas);
+        this.tree = new Image(getClass().getResourceAsStream("/other/tree.png"));
         avatar.setPosition(new Position(5, 525));
     }
 
@@ -53,6 +56,10 @@ public class SecondScreen extends BaseScreen {
             }
         }
 
+
+        gc.drawImage(tree, 300,400, 125, 125);
+        gc.drawImage(tree, 700,300, 125, 125);
+        drawInventory();
         avatar.paint();
     }
 

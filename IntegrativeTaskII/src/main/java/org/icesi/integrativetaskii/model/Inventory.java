@@ -1,3 +1,4 @@
+/*
 package org.icesi.integrativetaskii.model;
 
 import javafx.scene.image.Image;
@@ -44,3 +45,4 @@ public class Inventory {
     }
 
 }
+*/

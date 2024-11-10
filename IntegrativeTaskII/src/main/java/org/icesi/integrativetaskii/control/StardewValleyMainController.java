@@ -8,7 +8,6 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import org.icesi.integrativetaskii.model.Inventory;
 import org.icesi.integrativetaskii.screens.BaseScreen;
 import org.icesi.integrativetaskii.screens.InitialScreen;
 import org.icesi.integrativetaskii.screens.SecondScreen;
@@ -24,7 +23,6 @@ public class StardewValleyMainController implements Initializable {
     private GraphicsContext graphicsContext;
     private ArrayList<BaseScreen> screens;
     private boolean isRunning;
-    private Inventory inventory;
     public static int SCREEN = 0;
 
     @Override
@@ -50,7 +48,6 @@ public class StardewValleyMainController implements Initializable {
                 }
             }
         }).start();
-        this.inventory = new Inventory(5);
     }
 
     public void setRunning(){

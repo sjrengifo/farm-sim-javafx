@@ -4,6 +4,8 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
+import org.icesi.integrativetaskii.model.Item;
+import org.icesi.integrativetaskii.model.inventory2;
 
 public abstract class BaseScreen {
     protected Canvas canvas;
@@ -14,11 +16,12 @@ public abstract class BaseScreen {
     protected Image rockBlock;
     protected Image secGrass;
     protected Image thrGrass;
+    protected inventory2 inventory;
 
     public BaseScreen(Canvas canvas) {
         this.canvas = canvas;
         this.gc = canvas.getGraphicsContext2D();
-
+        this.inventory = new inventory2();
         loadBlockImages();
     }
 
@@ -30,9 +33,19 @@ public abstract class BaseScreen {
         thrGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
     }
 
+    // Método para añadir un ítem al inventario
+    public void addItemToInventory(Item item) {
+        inventory.addItem2(item);
+    }
+
     public abstract void paint();
 
     public abstract void onKeyPressed(KeyEvent event);
 
     public abstract void onKeyReleased(KeyEvent event);
+
+    // Método para pintar el inventario en pantalla
+    protected void drawInventory() {
+        inventory.draw(gc);
+    }
 }

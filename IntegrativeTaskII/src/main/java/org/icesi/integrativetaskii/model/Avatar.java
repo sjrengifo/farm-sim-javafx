@@ -9,7 +9,9 @@ import javafx.scene.input.KeyEvent;
 
 import java.util.ArrayList;
 
-public class Avatar {
+public class
+
+Avatar {
     private Canvas canvas;
     private GraphicsContext graphicsContext;
     private Position position;

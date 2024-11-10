@@ -1,15 +1,19 @@
 package org.icesi.integrativetaskii.screens;
 
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.Avatar;
-import org.icesi.integrativetaskii.model.Inventory;
+
+import org.icesi.integrativetaskii.model.Axe;
 import org.icesi.integrativetaskii.model.InventorySlot;
+import org.icesi.integrativetaskii.model.Position;
 
 import java.util.List;
 
@@ -23,8 +27,9 @@ public class InitialScreen extends BaseScreen {
     private AnimalManager animalManager;
     private Image scareCrow;
     private Image tree;
-    private Inventory inventory;
-    private Image axe;
+    private Axe axe;
+
+
 
     public InitialScreen(Canvas canvas) {
         super(canvas);
@@ -43,13 +48,15 @@ public class InitialScreen extends BaseScreen {
         };
 
         // Initialize the avatar
-        this.inventory = new Inventory(10);
+
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
         this.tree = new Image(getClass().getResourceAsStream("/other/tree.png"));
         this.animalManager = new AnimalManager();
-        this.axe = new Image(getClass().getResourceAsStream("/tools/axe.png"));
+        Position axePosition = new Position(400,450);
+        this.axe = new Axe(axePosition);
+        StackPane root = new StackPane();
     }
 
     @Override
@@ -71,19 +78,32 @@ public class InitialScreen extends BaseScreen {
         gc.drawImage(tree, 100,133, 125, 125);
         gc.drawImage(tree, 30,200, 125, 125);
         gc.drawImage(tree, 400,300, 125, 125);
-        gc.drawImage(axe, 200,500, 45, 45);
 
-        drawInventory();
+        if(axe != null) {
+            gc.drawImage(axe.getIcon(), axe.getPosition().getX(), axe.getPosition().getY(), 45, 45);
+        }
         avatar.paint();
         animalManager.drawAnimals(gc);
+        drawInventory();
+
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
         }
-        if (isAvatarOnAxe()) {
-            addItemToInventory(axe);
+
+        updateAx();
+    }
+    public void updateAx() {
+        // Verifica si el jugador está cerca del hacha (colisión simple)
+        if (axe != null &&
+                Math.abs(avatar.getPosition().getX() - axe.getPosition().getX()) < 32 &&
+                Math.abs(avatar.getPosition().getY() - axe.getPosition().getY()) < 32) {
+
+            inventory.addItem2(axe); // Añade el hacha al inventario
+            axe = null; // Elimina el hacha de la pantalla después de recogerla
+
         }
     }
-
+    /*
     private void drawInventory() {
         // Posición y tamaño del inventario
         double inventoryX = canvas.getWidth() - 200;
@@ -149,6 +169,8 @@ public class InitialScreen extends BaseScreen {
                 (avatarY >= axeY && avatarY < axeY + axeHeight);
     }
 
+
+     */
     private Image getBlockImage(int blockType) {
         return switch (blockType) {
             case 0 -> grassBlock;
