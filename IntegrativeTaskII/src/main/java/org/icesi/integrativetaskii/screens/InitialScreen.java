@@ -4,9 +4,14 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.paint.Color;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.Avatar;
+import org.icesi.integrativetaskii.model.Inventory;
+import org.icesi.integrativetaskii.model.InventorySlot;
+
+import java.util.List;
 
 public class InitialScreen extends BaseScreen {
 
@@ -18,6 +23,8 @@ public class InitialScreen extends BaseScreen {
     private AnimalManager animalManager;
     private Image scareCrow;
     private Image tree;
+    private Inventory inventory;
+    private Image axe;
 
     public InitialScreen(Canvas canvas) {
         super(canvas);
@@ -36,11 +43,13 @@ public class InitialScreen extends BaseScreen {
         };
 
         // Initialize the avatar
+        this.inventory = new Inventory(10);
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
         this.tree = new Image(getClass().getResourceAsStream("/other/tree.png"));
         this.animalManager = new AnimalManager();
+        this.axe = new Image(getClass().getResourceAsStream("/tools/axe.png"));
     }
 
     @Override
@@ -62,12 +71,82 @@ public class InitialScreen extends BaseScreen {
         gc.drawImage(tree, 100,133, 125, 125);
         gc.drawImage(tree, 30,200, 125, 125);
         gc.drawImage(tree, 400,300, 125, 125);
+        gc.drawImage(axe, 200,500, 45, 45);
 
+        drawInventory();
         avatar.paint();
         animalManager.drawAnimals(gc);
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
         }
+        if (isAvatarOnAxe()) {
+            addItemToInventory(axe);
+        }
+    }
+
+    private void drawInventory() {
+        // Posición y tamaño del inventario
+        double inventoryX = canvas.getWidth() - 200;
+        double inventoryY = canvas.getHeight() - 100;
+        double inventoryWidth = 180;
+        double inventoryHeight = 80;
+
+        // Dibuja el rectángulo del inventario con bordes redondeados
+        gc.setFill(Color.DARKGRAY);
+        gc.fillRoundRect(inventoryX, inventoryY, inventoryWidth, inventoryHeight, 15, 15);
+
+        // Dibuja cada ítem en el inventario
+        double slotSize = 30;
+        double slotPadding = 10;
+        double xOffset = inventoryX + 10;
+        double yOffset = inventoryY + 10;
+
+        // Usa getSlots() para acceder a los elementos
+        List<InventorySlot> slots = inventory.getSlots();  // Cambié de java.awt.List a java.util.List
+        for (int i = 0; i < slots.size(); i++) {
+            InventorySlot slot = slots.get(i);  // Cambié esto de inventory.get(i)
+            if (slot != null) {
+                Image itemImage = slot.getItemImage();
+                int itemCount = slot.getItemCount();
+
+                // Dibuja la imagen del ítem
+                gc.drawImage(itemImage, xOffset, yOffset, slotSize, slotSize);
+
+                // Dibuja el contador de cantidad del ítem
+                gc.setFill(Color.WHITE);
+                gc.fillText(String.valueOf(itemCount), xOffset + slotSize - 10, yOffset + slotSize - 5);
+
+                xOffset += slotSize + slotPadding;
+            }
+        }
+    }
+
+    public void addItemToInventory(Image itemImage) {
+        // Cargar la imagen del ítem que quieres agregar al inventario
+        // Image itemImage = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
+        boolean success = inventory.addItem(itemImage, 1);
+        // Verificar si el ítem se ha agregado correctamente
+        if (success) {
+            System.out.println("Ítem agregado al inventario");
+        } else {
+            System.out.println("No se pudo agregar el ítem, inventario lleno");
+        }
+    }
+
+    private boolean isAvatarOnAxe() {
+        // El tamaño del hacha en la pantalla
+        double axeX = 200;
+        double axeY = 500;
+        double axeWidth = 45;
+        double axeHeight = 45;
+
+        // Obtener las coordenadas del avatar
+        double avatarX = avatar.getPosition().getX();
+        double avatarY = avatar.getPosition().getY();
+
+        // Comprobar si el avatar está dentro de las coordenadas del hacha
+        return (avatarX >= axeX && avatarX < axeX + axeWidth) &&
+                (avatarY >= axeY && avatarY < axeY + axeHeight);
     }
 
     private Image getBlockImage(int blockType) {
