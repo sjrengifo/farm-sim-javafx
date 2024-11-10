@@ -9,11 +9,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
-import org.icesi.integrativetaskii.model.Avatar;
-
-import org.icesi.integrativetaskii.model.Axe;
-import org.icesi.integrativetaskii.model.InventorySlot;
-import org.icesi.integrativetaskii.model.Position;
+import org.icesi.integrativetaskii.model.*;
 
 import java.util.List;
 
@@ -52,17 +48,29 @@ public class InitialScreen extends BaseScreen {
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
-        this.tree = new Image(getClass().getResourceAsStream("/other/tree.png"));
+
         this.animalManager = new AnimalManager();
+
         Position axePosition = new Position(400,450);
+
         this.axe = new Axe(axePosition);
         StackPane root = new StackPane();
+
     }
 
     @Override
     public void paint() {
+
+        checkCollisions();
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
+        Position treePosition = new Position(100, 133);
+        Position treePosition1 = new Position(30, 200);
+        Position treePosition2 = new Position(400, 300);
+
+        Tree tree = new Tree(treePosition);
+        Tree tree1 = new Tree(treePosition1);
+        Tree tree2 = new Tree(treePosition2);
         // Render the map
         int blockSize = 64;
         for (int row = 0; row < mapMatrix.length; row++) {
@@ -75,9 +83,9 @@ public class InitialScreen extends BaseScreen {
         }
         gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
         gc.drawImage(scareCrow, 600,200, 125, 125);
-        gc.drawImage(tree, 100,133, 125, 125);
-        gc.drawImage(tree, 30,200, 125, 125);
-        gc.drawImage(tree, 400,300, 125, 125);
+        gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(),125,125);
+        gc.drawImage(tree1.getImage(), tree1.getPosition().getX(), tree1.getPosition().getY(),125,125);
+        gc.drawImage(tree2.getImage(), tree2.getPosition().getX(), tree2.getPosition().getY(),125,125);
 
         if(axe != null) {
             gc.drawImage(axe.getIcon(), axe.getPosition().getX(), axe.getPosition().getY(), 45, 45);
@@ -101,6 +109,42 @@ public class InitialScreen extends BaseScreen {
             inventory.addItem2(axe); // Añade el hacha al inventario
             axe = null; // Elimina el hacha de la pantalla después de recogerla
 
+        }
+    }
+
+    public void checkCollisions() {
+        Tree[] trees = {
+                new Tree(new Position(100, 133)),
+                new Tree(new Position(30, 200)),
+                new Tree(new Position(400, 300))
+        };
+
+        for (Tree tree : trees) {
+            if (tree.isNear(avatar.getPosition())) {
+                double deltaX = avatar.getPosition().getX() - tree.getPosition().getX();
+                double deltaY = avatar.getPosition().getY() - tree.getPosition().getY();
+
+                // Calculamos en qué dirección ajustar al avatar
+                if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                    // Ajuste horizontal
+                    if (deltaX > 0) {
+                        // Mueve el avatar hacia la derecha
+                        avatar.setPosition(new Position(tree.getPosition().getX() + tree.getDetectionRange(), avatar.getPosition().getY()));
+                    } else {
+                        // Mueve el avatar hacia la izquierda
+                        avatar.setPosition(new Position(tree.getPosition().getX() - tree.getDetectionRange(), avatar.getPosition().getY()));
+                    }
+                } else {
+                    // Ajuste vertical
+                    if (deltaY > 0) {
+                        // Mueve el avatar hacia abajo
+                        avatar.setPosition(new Position(avatar.getPosition().getX(), tree.getPosition().getY() + tree.getDetectionRange()));
+                    } else {
+                        // Mueve el avatar hacia arriba
+                        avatar.setPosition(new Position(avatar.getPosition().getX(), tree.getPosition().getY() - tree.getDetectionRange()));
+                    }
+                }
+            }
         }
     }
     /*
@@ -183,7 +227,7 @@ public class InitialScreen extends BaseScreen {
     }
 
     private boolean isAvatarOnPortal() {
-        int blockSize = 64;
+        int blockSize = 34;
         double avatarX = avatar.getPosition().getX();
         double avatarY = avatar.getPosition().getY();
         return (avatarX >= portalX * blockSize && avatarX < (portalX + 1) * blockSize) &&
