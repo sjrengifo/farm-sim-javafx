@@ -4,6 +4,8 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
+import org.icesi.integrativetaskii.model.Achievement;
+import org.icesi.integrativetaskii.model.AchievementTree;
 import org.icesi.integrativetaskii.model.Item;
 import org.icesi.integrativetaskii.model.inventory2;
 
@@ -11,6 +13,8 @@ public abstract class BaseScreen {
     protected Canvas canvas;
     protected GraphicsContext gc;
 
+    protected AchievementTree achievementTree;
+    protected boolean isAchievementMenuOpen;
     protected Image grassBlock;
     protected Image waterBlock;
     protected Image rockBlock;
@@ -20,8 +24,12 @@ public abstract class BaseScreen {
 
     public BaseScreen(Canvas canvas) {
         this.canvas = canvas;
+        this.isAchievementMenuOpen = false;
         this.gc = canvas.getGraphicsContext2D();
         this.inventory = new inventory2();
+        this.achievementTree = new AchievementTree();
+        achievementTree.addAchievement(new Achievement("Recoger un objeto del suelo"));
+        achievementTree.addAchievement(new Achievement("Plantar el primer cultivo"));
         loadBlockImages();
     }
 

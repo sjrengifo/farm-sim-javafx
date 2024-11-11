@@ -99,6 +99,9 @@ public class InitialScreen extends BaseScreen {
         }
 
         updateAx();
+        if (isAchievementMenuOpen) {
+            achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
+        }
     }
     public void updateAx() {
         // Verifica si el jugador está cerca del hacha (colisión simple)
@@ -108,6 +111,7 @@ public class InitialScreen extends BaseScreen {
 
             inventory.addItem2(axe); // Añade el hacha al inventario
             axe = null; // Elimina el hacha de la pantalla después de recogerla
+            completeAchievement("Recoger un objeto del suelo");
 
         }
     }
@@ -240,10 +244,43 @@ public class InitialScreen extends BaseScreen {
         if (event.getCode() == KeyCode.X) {
             animalManager.attackNearbyAnimals(avatar.getPosition());
         }
+        if (event.getCode() == KeyCode.L) {
+            isAchievementMenuOpen = true;
+            System.out.println("Mostrando logros");
+        }
     }
+
+    public void completeAchievement(String achievementName) {
+        AchievementNode node = findAchievement(achievementTree.getRoot(), achievementName);
+        if (node != null) {
+            node.getAchievement().complete();
+        }
+    }
+
+    private AchievementNode findAchievement(AchievementNode node, String achievementName) {
+        if (node == null) {
+            return null;
+        }
+        if (node.getAchievement().getName().equals(achievementName)) {
+            return node;
+        }
+        int comparison = achievementName.compareTo(node.getAchievement().getName());
+        if (comparison < 0) {
+            return findAchievement(node.getLeft(), achievementName);
+        } else {
+            return findAchievement(node.getRight(), achievementName);
+        }
+    }
+
 
     @Override
     public void onKeyReleased(KeyEvent event) {
+
         avatar.onKeyReleased(event);
+
+        if (event.getCode() == KeyCode.L) {
+            isAchievementMenuOpen = false;
+            System.out.println("Ocultando logros");
+        }
     }
 }
