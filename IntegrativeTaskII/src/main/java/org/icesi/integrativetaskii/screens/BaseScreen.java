@@ -21,6 +21,7 @@ public abstract class BaseScreen {
     protected Image secGrass;
     protected Image thrGrass;
     protected inventory2 inventory;
+    protected int score;
 
     public BaseScreen(Canvas canvas) {
         this.canvas = canvas;
@@ -28,6 +29,7 @@ public abstract class BaseScreen {
         this.gc = canvas.getGraphicsContext2D();
         this.inventory = new inventory2();
         this.achievementTree = new AchievementTree();
+        this.score = 0;
         achievementTree.addAchievement(new Achievement("Recoger un objeto del suelo"));
         achievementTree.addAchievement(new Achievement("Plantar el primer cultivo"));
         loadBlockImages();

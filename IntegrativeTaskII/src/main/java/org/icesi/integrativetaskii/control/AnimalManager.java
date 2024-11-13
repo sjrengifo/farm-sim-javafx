@@ -8,11 +8,14 @@ import org.icesi.integrativetaskii.model.Position;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 
 public class AnimalManager {
     private List<Animal> animals;
+    private final Runnable increaseScoreCallback;
 
-    public AnimalManager() {
+    public AnimalManager(Runnable increaseScoreCallback) {
+        this.increaseScoreCallback = increaseScoreCallback;
         this.animals = new ArrayList<>();
         Random random = new Random();
 
@@ -35,6 +38,9 @@ public class AnimalManager {
         for (Animal animal : animals) {
             if (animal.isNear(playerPosition)) {
                 animal.reduceHealth(1);
+                if (animal.getHealth() <= 0) {
+                    increaseScoreCallback.run(); // Actualiza el puntaje en InitialScreen
+                }
             }
         }
     }

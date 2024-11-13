@@ -7,6 +7,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
@@ -49,7 +50,7 @@ public class InitialScreen extends BaseScreen {
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
 
-        this.animalManager = new AnimalManager();
+        this.animalManager = new AnimalManager(this::increaseScore);
 
         Position axePosition = new Position(400,450);
 
@@ -97,6 +98,10 @@ public class InitialScreen extends BaseScreen {
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
         }
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(new Font("Arial", 20));
+        gc.fillText("Score: " + score, 715, 30);
 
         updateAx();
         if (isAchievementMenuOpen) {
@@ -248,6 +253,10 @@ public class InitialScreen extends BaseScreen {
             isAchievementMenuOpen = true;
             System.out.println("Mostrando logros");
         }
+    }
+
+    public void increaseScore() {
+        score++;
     }
 
     public void completeAchievement(String achievementName) {
