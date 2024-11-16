@@ -2,6 +2,7 @@ package org.icesi.integrativetaskii.model;
 
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -28,6 +29,12 @@ Avatar {
     private boolean down;
     private boolean right;
     private boolean left;
+
+    private boolean canMoveUp = true;
+    private boolean canMoveDown = true;
+    private boolean canMoveLeft = true;
+    private boolean canMoveRight = true;
+
 
 
     public Avatar(Canvas canvas){
@@ -66,17 +73,17 @@ Avatar {
         }
     }
 
-    public void onMove(){
-        if (upPressed){
+    public void onMove() {
+        if (upPressed && canMoveUp) {
             position.setY(position.getY() - 10);
         }
-        if (down){
+        if (down && canMoveDown) {
             position.setY(position.getY() + 10);
         }
-        if (right){
+        if (right && canMoveRight) {
             position.setX(position.getX() + 10);
         }
-        if (left){
+        if (left && canMoveLeft) {
             position.setX(position.getX() - 10);
         }
     }
@@ -108,4 +115,51 @@ Avatar {
     }
 
 
+    public Bounds getCollisionBounds() {
+        return new BoundingBox(
+                position.getX() - 40 / 2,
+                position.getY() - 40 / 2,
+                40,
+                40
+        );
+    }
+
+    public void blockMovement(String direction) {
+        switch (direction) {
+            case "UP":
+                canMoveUp = false;
+                break;
+            case "DOWN":
+                canMoveDown = false;
+                break;
+            case "LEFT":
+                canMoveLeft = false;
+                break;
+            case "RIGHT":
+                canMoveRight = false;
+                break;
+        }
+    }
+
+    public void allowMovement() {
+        canMoveUp = true;
+         canMoveDown = true;
+         canMoveLeft = true;
+         canMoveRight = true;
+    }
+
+    public Rectangle2D getBounds(){
+        return new Rectangle2D(position.getX(), position.getY(), 10, 15);
+    }
+
+    public Rectangle2D getAvatarBounds(){
+        Rectangle2D treeBounds = getBounds();
+        double avatarWidth = treeBounds.getWidth()*0.9;
+        double avatarHeigth = treeBounds.getHeight()*0.9;
+
+        double trunkX = treeBounds.getMinX() + (treeBounds.getWidth() - avatarWidth)/2;
+
+        double trunkY = treeBounds.getMinY() + (treeBounds.getHeight() - avatarHeigth)/2;
+        return new Rectangle2D(trunkX, trunkY, avatarWidth, avatarHeigth);
+    }
 }

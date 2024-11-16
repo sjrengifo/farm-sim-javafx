@@ -1,7 +1,10 @@
 package org.icesi.integrativetaskii.screens;
 
+import javafx.geometry.Bounds;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -11,6 +14,7 @@ import javafx.scene.text.Font;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
+import org.icesi.integrativetaskii.util.IDistance;
 
 import java.util.List;
 
@@ -57,13 +61,21 @@ public class InitialScreen extends BaseScreen {
         this.axe = new Axe(axePosition);
         StackPane root = new StackPane();
 
+        checkCollisions();
+
     }
 
     @Override
     public void paint() {
-
         checkCollisions();
+
+        if (isAvatarOnPortal()) {
+            StardewValleyMainController.SCREEN = 1;
+        }
+
+
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
 
         Position treePosition = new Position(100, 133);
         Position treePosition1 = new Position(30, 200);
@@ -93,33 +105,19 @@ public class InitialScreen extends BaseScreen {
         }
         avatar.paint();
         animalManager.drawAnimals(gc);
-        drawInventory();
 
-        if (isAvatarOnPortal()) {
-            StardewValleyMainController.SCREEN = 1;
-        }
+
 
         gc.setFill(Color.WHITE);
         gc.setFont(new Font("Arial", 20));
         gc.fillText("Score: " + score, 715, 30);
 
-        updateAx();
+
         if (isAchievementMenuOpen) {
             achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
         }
     }
-    public void updateAx() {
-        // Verifica si el jugador está cerca del hacha (colisión simple)
-        if (axe != null &&
-                Math.abs(avatar.getPosition().getX() - axe.getPosition().getX()) < 32 &&
-                Math.abs(avatar.getPosition().getY() - axe.getPosition().getY()) < 32) {
 
-            inventory.addItem2(axe); // Añade el hacha al inventario
-            axe = null; // Elimina el hacha de la pantalla después de recogerla
-            completeAchievement("Recoger un objeto del suelo");
-
-        }
-    }
 
     public void checkCollisions() {
         Tree[] trees = {
@@ -128,102 +126,52 @@ public class InitialScreen extends BaseScreen {
                 new Tree(new Position(400, 300))
         };
 
+        boolean isColliding = false;
+
+        // Reset movement flags before checking collisions
+        avatar.allowMovement();
+
         for (Tree tree : trees) {
-            if (tree.isNear(avatar.getPosition())) {
+            Rectangle2D treeBounds = tree.getTrunkBounds();
+            Rectangle2D avBounds = avatar.getAvatarBounds();
+
+            // Check for intersection
+            if (treeBounds.intersects(avBounds)) {
+                isColliding = true; // Set collision flag
+
+                // Calculate collision direction
                 double deltaX = avatar.getPosition().getX() - tree.getPosition().getX();
                 double deltaY = avatar.getPosition().getY() - tree.getPosition().getY();
 
-                // Calculamos en qué dirección ajustar al avatar
+                // Resolve collisions based on dominant direction
                 if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                    // Ajuste horizontal
                     if (deltaX > 0) {
-                        // Mueve el avatar hacia la derecha
-                        avatar.setPosition(new Position(tree.getPosition().getX() + tree.getDetectionRange(), avatar.getPosition().getY()));
+                        avatar.blockMovement("LEFT");
                     } else {
-                        // Mueve el avatar hacia la izquierda
-                        avatar.setPosition(new Position(tree.getPosition().getX() - tree.getDetectionRange(), avatar.getPosition().getY()));
+                        avatar.blockMovement("RIGHT");
                     }
                 } else {
-                    // Ajuste vertical
                     if (deltaY > 0) {
-                        // Mueve el avatar hacia abajo
-                        avatar.setPosition(new Position(avatar.getPosition().getX(), tree.getPosition().getY() + tree.getDetectionRange()));
+                        avatar.blockMovement("UP");
                     } else {
-                        // Mueve el avatar hacia arriba
-                        avatar.setPosition(new Position(avatar.getPosition().getX(), tree.getPosition().getY() - tree.getDetectionRange()));
+                        avatar.blockMovement("DOWN");
                     }
                 }
             }
         }
-    }
-    /*
-    private void drawInventory() {
-        // Posición y tamaño del inventario
-        double inventoryX = canvas.getWidth() - 200;
-        double inventoryY = canvas.getHeight() - 100;
-        double inventoryWidth = 180;
-        double inventoryHeight = 80;
 
-        // Dibuja el rectángulo del inventario con bordes redondeados
-        gc.setFill(Color.DARKGRAY);
-        gc.fillRoundRect(inventoryX, inventoryY, inventoryWidth, inventoryHeight, 15, 15);
-
-        // Dibuja cada ítem en el inventario
-        double slotSize = 30;
-        double slotPadding = 10;
-        double xOffset = inventoryX + 10;
-        double yOffset = inventoryY + 10;
-
-        // Usa getSlots() para acceder a los elementos
-        List<InventorySlot> slots = inventory.getSlots();  // Cambié de java.awt.List a java.util.List
-        for (int i = 0; i < slots.size(); i++) {
-            InventorySlot slot = slots.get(i);  // Cambié esto de inventory.get(i)
-            if (slot != null) {
-                Image itemImage = slot.getItemImage();
-                int itemCount = slot.getItemCount();
-
-                // Dibuja la imagen del ítem
-                gc.drawImage(itemImage, xOffset, yOffset, slotSize, slotSize);
-
-                // Dibuja el contador de cantidad del ítem
-                gc.setFill(Color.WHITE);
-                gc.fillText(String.valueOf(itemCount), xOffset + slotSize - 10, yOffset + slotSize - 5);
-
-                xOffset += slotSize + slotPadding;
-            }
+        // Allow movement only if no collisions were detected
+        if (!isColliding) {
+            avatar.allowMovement();
         }
     }
 
-    public void addItemToInventory(Image itemImage) {
-        // Cargar la imagen del ítem que quieres agregar al inventario
-        // Image itemImage = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
-        boolean success = inventory.addItem(itemImage, 1);
-        // Verificar si el ítem se ha agregado correctamente
-        if (success) {
-            System.out.println("Ítem agregado al inventario");
-        } else {
-            System.out.println("No se pudo agregar el ítem, inventario lleno");
-        }
+    public double calculateDistance(Position from, Position to){
+        return Math.sqrt(
+                Math.pow(from.getX() - to.getX(), 2) + Math.pow(from.getY() - to.getY(), 2)
+        );
     }
 
-    private boolean isAvatarOnAxe() {
-        // El tamaño del hacha en la pantalla
-        double axeX = 200;
-        double axeY = 500;
-        double axeWidth = 45;
-        double axeHeight = 45;
-
-        // Obtener las coordenadas del avatar
-        double avatarX = avatar.getPosition().getX();
-        double avatarY = avatar.getPosition().getY();
-
-        // Comprobar si el avatar está dentro de las coordenadas del hacha
-        return (avatarX >= axeX && avatarX < axeX + axeWidth) &&
-                (avatarY >= axeY && avatarY < axeY + axeHeight);
-    }
-
-
-     */
     private Image getBlockImage(int blockType) {
         return switch (blockType) {
             case 0 -> grassBlock;
@@ -236,7 +184,7 @@ public class InitialScreen extends BaseScreen {
     }
 
     private boolean isAvatarOnPortal() {
-        int blockSize = 34;
+        int blockSize = 50;
         double avatarX = avatar.getPosition().getX();
         double avatarY = avatar.getPosition().getY();
         return (avatarX >= portalX * blockSize && avatarX < (portalX + 1) * blockSize) &&

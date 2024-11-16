@@ -59,7 +59,6 @@ public class SecondScreen extends BaseScreen {
 
         gc.drawImage(tree, 300,400, 125, 125);
         gc.drawImage(tree, 700,300, 125, 125);
-        drawInventory();
         avatar.paint();
     }
 

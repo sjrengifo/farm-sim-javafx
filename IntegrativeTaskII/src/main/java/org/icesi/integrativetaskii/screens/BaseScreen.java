@@ -7,7 +7,6 @@ import javafx.scene.input.KeyEvent;
 import org.icesi.integrativetaskii.model.Achievement;
 import org.icesi.integrativetaskii.model.AchievementTree;
 import org.icesi.integrativetaskii.model.Item;
-import org.icesi.integrativetaskii.model.inventory2;
 
 public abstract class BaseScreen {
     protected Canvas canvas;
@@ -20,14 +19,13 @@ public abstract class BaseScreen {
     protected Image rockBlock;
     protected Image secGrass;
     protected Image thrGrass;
-    protected inventory2 inventory;
     protected int score;
 
     public BaseScreen(Canvas canvas) {
         this.canvas = canvas;
         this.isAchievementMenuOpen = false;
         this.gc = canvas.getGraphicsContext2D();
-        this.inventory = new inventory2();
+
         this.achievementTree = new AchievementTree();
         this.score = 0;
         achievementTree.addAchievement(new Achievement("Recoger un objeto del suelo"));
@@ -43,10 +41,7 @@ public abstract class BaseScreen {
         thrGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
     }
 
-    // Método para añadir un ítem al inventario
-    public void addItemToInventory(Item item) {
-        inventory.addItem2(item);
-    }
+
 
     public abstract void paint();
 
@@ -54,8 +49,4 @@ public abstract class BaseScreen {
 
     public abstract void onKeyReleased(KeyEvent event);
 
-    // Método para pintar el inventario en pantalla
-    protected void drawInventory() {
-        inventory.draw(gc);
-    }
 }

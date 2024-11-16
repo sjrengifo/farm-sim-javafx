@@ -2,8 +2,10 @@ package org.icesi.integrativetaskii.model;
 
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
 
+import java.awt.*;
 import java.util.Objects;
 
 public class Tree extends Obstacle {
@@ -12,8 +14,8 @@ public class Tree extends Obstacle {
     private int health = 5;
     private Image image;
 
-    private final double collisionWidth = 40.0;  // Anchura del área de colisión
-    private final double collisionHeight = 40.0;
+    private final double collisionWidth = 10.0;  // Anchura del área de colisión
+    private final double collisionHeight = 50.0;
 
     public Tree(Position position) {
         this.image = new Image(Objects.requireNonNull(Tree.class.getResourceAsStream("/other/tree.png")));
@@ -67,12 +69,21 @@ public class Tree extends Obstacle {
         return health <= 0;
     }
 
-    public Bounds getCollisionBounds() {
-        return new BoundingBox(
-                position.getX() - collisionWidth / 2,
-                position.getY() - collisionHeight / 2,
-                collisionWidth,
-                collisionHeight
-        );
+
+
+    public Rectangle2D getBounds(){
+        return new Rectangle2D(position.getX(), position.getY(), collisionWidth, collisionHeight);
+    }
+
+    public Rectangle2D getTrunkBounds() {
+        Rectangle2D treeBounds = getBounds();
+        double trunkWidth = treeBounds.getWidth() * 0.9; // Ancho original
+        double trunkHeight = treeBounds.getHeight() * 0.9; // Altura original
+
+        // Ajustar la posición X para que el tronco sea más grande hacia la izquierda
+        double trunkX = treeBounds.getMinX() + (treeBounds.getWidth() - trunkWidth) / 2 - (trunkWidth * 0.1); // Aumentar hacia la izquierda
+
+        double trunkY = treeBounds.getMinY() + (treeBounds.getHeight() - trunkHeight) / 2;
+        return new Rectangle2D(trunkX, trunkY, trunkWidth * 1.1, trunkHeight); // Aumentar el ancho del tronco
     }
 }
