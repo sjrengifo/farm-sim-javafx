@@ -1,7 +1,7 @@
 module org.icesi.integrativetaskii {
     requires javafx.controls;
     requires javafx.fxml;
-    requires java.desktop;
+    requires javafx.graphics;
 
 
     opens org.icesi.integrativetaskii to javafx.fxml;

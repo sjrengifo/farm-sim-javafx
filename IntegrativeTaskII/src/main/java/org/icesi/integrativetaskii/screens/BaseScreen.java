@@ -19,6 +19,7 @@ public abstract class BaseScreen {
     protected Image rockBlock;
     protected Image secGrass;
     protected Image thrGrass;
+    protected Image crespoPlant;
     protected int score;
 
     public BaseScreen(Canvas canvas) {
@@ -39,6 +40,7 @@ public abstract class BaseScreen {
         rockBlock = new Image(getClass().getResourceAsStream("/blocks/road.png"));
         secGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
         thrGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
+        crespoPlant = new Image(getClass().getResourceAsStream("/plants/crespo.png"));
     }
 
 

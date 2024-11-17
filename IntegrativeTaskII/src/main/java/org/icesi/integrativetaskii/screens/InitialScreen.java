@@ -29,6 +29,10 @@ public class InitialScreen extends BaseScreen {
     private Image scareCrow;
     private Image tree;
     private Axe axe;
+    private boolean drawPlant = false;
+    private Position plantPosition = null;
+    private int tempAvatarPosX = 0;
+    private int tempAvatarPosY = 0;
 
 
 
@@ -76,7 +80,6 @@ public class InitialScreen extends BaseScreen {
 
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-
         Position treePosition = new Position(100, 133);
         Position treePosition1 = new Position(30, 200);
         Position treePosition2 = new Position(400, 300);
@@ -103,6 +106,16 @@ public class InitialScreen extends BaseScreen {
         if(axe != null) {
             gc.drawImage(axe.getIcon(), axe.getPosition().getX(), axe.getPosition().getY(), 45, 45);
         }
+        if (drawPlant && plantPosition != null) {
+            if  (tempAvatarPosX == 0 && tempAvatarPosY ==0) {
+                Position avatarPos = avatar.getPosition();
+                tempAvatarPosX = (int) avatarPos.getX();
+                tempAvatarPosY = (int) avatarPos.getY();
+                gc.drawImage(crespoPlant, tempAvatarPosX, tempAvatarPosY, 64, 64);
+            } else {
+                gc.drawImage(crespoPlant, tempAvatarPosX, tempAvatarPosY, 64, 64);
+            }
+        }
         avatar.paint();
         animalManager.drawAnimals(gc);
 
@@ -116,6 +129,8 @@ public class InitialScreen extends BaseScreen {
         if (isAchievementMenuOpen) {
             achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
         }
+
+
     }
 
 
@@ -201,6 +216,40 @@ public class InitialScreen extends BaseScreen {
             isAchievementMenuOpen = true;
             System.out.println("Mostrando logros");
         }
+
+        if (event.getCode() == KeyCode.P) {
+            // Verificar condiciones para dibujar la imagen especial
+            if (canDrawPlant()) {
+                drawPlant = true;
+                plantPosition = new Position(avatar.getPosition().getX(), avatar.getPosition().getY()); // Guardar posición fija
+                System.out.println("Se activó el dibujo de la planta.");
+            } else {
+                drawPlant = false;
+                System.out.println("No se puede dibujar la planta.");
+            }
+        }
+    }
+
+    private boolean canDrawPlant() {
+        int blockSize = 64;
+        int col = (int) (avatar.getPosition().getX() / blockSize);
+        int row = (int) (avatar.getPosition().getY() / blockSize);
+
+        // Verificar si el jugador está sobre un rockBlock
+        if (mapMatrix[row][col] != 2) {
+            return false;
+        }
+
+        // Verificar si hay obstáculos encima
+        /*
+        for (int r = 0; r < row; r++) {
+            if (mapMatrix[r][col] != 0) { // Si hay algo que no sea un bloque vacío
+                return false;
+            }
+        }
+         */
+
+        return true;
     }
 
     public void increaseScore() {
