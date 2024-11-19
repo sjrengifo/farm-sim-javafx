@@ -199,7 +199,7 @@ public class InitialScreen extends BaseScreen {
     }
 
     private boolean isAvatarOnPortal() {
-        int blockSize = 50;
+        int blockSize = 55;
         double avatarX = avatar.getPosition().getX();
         double avatarY = avatar.getPosition().getY();
         return (avatarX >= portalX * blockSize && avatarX < (portalX + 1) * blockSize) &&
