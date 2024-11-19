@@ -35,6 +35,7 @@ public class InitialScreen extends BaseScreen {
     private int tempAvatarPosX = 0;
     private int tempAvatarPosY = 0;
     private final List<Position> plantedPositions = new ArrayList<>(); // Lista de posiciones de las plantas
+    private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
 
 
 
@@ -139,7 +140,7 @@ public class InitialScreen extends BaseScreen {
             achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
         }
 
-
+        //drawGrid(gc);
     }
 
 
@@ -239,16 +240,21 @@ public class InitialScreen extends BaseScreen {
     }
 
     private boolean canDrawPlant() {
-        int blockSize = 64;
-        int col = (int) (avatar.getPosition().getX() / blockSize);
-        int row = (int) (avatar.getPosition().getY() / blockSize);
+        int blockSize = BLOCK_SIZE;
+        int col = (int) ((avatar.getPosition().getX() + blockSize / 2) / blockSize); // Centrar el cálculo
+        int row = (int) ((avatar.getPosition().getY() + blockSize / 2) / blockSize); // Centrar el cálculo
 
-        // Verificar si el jugador está sobre un rockBlock
+        // Validar si las coordenadas están dentro de los límites de la matriz
+        if (row < 0 || row >= mapMatrix.length || col < 0 || col >= mapMatrix[0].length) {
+            return false;
+        }
+
+        // Verificar si el bloque actual es un rockBlock
         if (mapMatrix[row][col] != 2) {
             return false;
         }
 
-        // Verificar si ya hay una planta en esa posición
+        // Verificar si ya hay una planta en la posición
         for (Position plant : plantedPositions) {
             if (plant.getX() == col * blockSize && plant.getY() == row * blockSize) {
                 return false; // Ya hay una planta aquí
@@ -257,6 +263,48 @@ public class InitialScreen extends BaseScreen {
 
         return true;
     }
+
+    private void highlightCurrentBlock(GraphicsContext gc) {
+        int blockSize = BLOCK_SIZE;
+        int col = (int) ((avatar.getPosition().getX() + blockSize / 2) / blockSize);
+        int row = (int) ((avatar.getPosition().getY() + blockSize / 2) / blockSize);
+
+        if (row >= 0 && row < mapMatrix.length && col >= 0 && col < mapMatrix[0].length) {
+            gc.setFill(Color.YELLOW);
+            gc.fillRect(col * blockSize, row * blockSize, blockSize, blockSize);
+        }
+    }
+
+
+    private void alignAvatarToGrid() {
+        double alignedX = Math.round(avatar.getPosition().getX() / BLOCK_SIZE) * BLOCK_SIZE;
+        double alignedY = Math.round(avatar.getPosition().getY() / BLOCK_SIZE) * BLOCK_SIZE;
+        avatar.setPosition(new Position(alignedX, alignedY));
+    }
+
+    private void drawGrid(GraphicsContext gc) {
+        gc.setStroke(Color.RED);
+        for (int i = 0; i < canvas.getWidth(); i += BLOCK_SIZE) {
+            gc.strokeLine(i, 0, i, canvas.getHeight());
+        }
+        for (int j = 0; j < canvas.getHeight(); j += BLOCK_SIZE) {
+            gc.strokeLine(0, j, canvas.getWidth(), j);
+        }
+    }
+
+    private void debugCoordinates() {
+        int blockSize = BLOCK_SIZE;
+        double avatarX = avatar.getPosition().getX();
+        double avatarY = avatar.getPosition().getY();
+        int col = (int) (avatarX / blockSize);
+        int row = (int) (avatarY / blockSize);
+
+        System.out.println("Avatar Pos: (" + avatarX + ", " + avatarY + ")");
+        System.out.println("Avatar Block: (" + row + ", " + col + ")");
+        System.out.println("Block Type: " + (row >= 0 && row < mapMatrix.length && col >= 0 && col < mapMatrix[0].length
+                ? mapMatrix[row][col] : "Out of bounds"));
+    }
+
 
     public void increaseScore() {
         score++;
