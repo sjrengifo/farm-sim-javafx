@@ -16,6 +16,7 @@ import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
 import org.icesi.integrativetaskii.util.IDistance;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class InitialScreen extends BaseScreen {
@@ -33,6 +34,7 @@ public class InitialScreen extends BaseScreen {
     private Position plantPosition = null;
     private int tempAvatarPosX = 0;
     private int tempAvatarPosY = 0;
+    private final List<Position> plantedPositions = new ArrayList<>(); // Lista de posiciones de las plantas
 
 
 
@@ -106,6 +108,7 @@ public class InitialScreen extends BaseScreen {
         if(axe != null) {
             gc.drawImage(axe.getIcon(), axe.getPosition().getX(), axe.getPosition().getY(), 45, 45);
         }
+        /*
         if (drawPlant && plantPosition != null) {
             if  (tempAvatarPosX == 0 && tempAvatarPosY ==0) {
                 Position avatarPos = avatar.getPosition();
@@ -116,6 +119,12 @@ public class InitialScreen extends BaseScreen {
                 gc.drawImage(crespoPlant, tempAvatarPosX, tempAvatarPosY, 64, 64);
             }
         }
+         */
+
+        for (Position position : plantedPositions) {
+            gc.drawImage(crespoPlant, position.getX(), position.getY(), 64, 64);
+        }
+
         avatar.paint();
         animalManager.drawAnimals(gc);
 
@@ -218,14 +227,13 @@ public class InitialScreen extends BaseScreen {
         }
 
         if (event.getCode() == KeyCode.P) {
-            // Verificar condiciones para dibujar la imagen especial
+            // Verificar si se puede plantar una nueva planta
             if (canDrawPlant()) {
-                drawPlant = true;
-                plantPosition = new Position(avatar.getPosition().getX(), avatar.getPosition().getY()); // Guardar posición fija
-                System.out.println("Se activó el dibujo de la planta.");
+                Position newPlantPosition = new Position(avatar.getPosition().getX(), avatar.getPosition().getY());
+                plantedPositions.add(newPlantPosition); // Agregar la nueva planta a la lista
+                System.out.println("Nueva planta añadida en: " + newPlantPosition);
             } else {
-                drawPlant = false;
-                System.out.println("No se puede dibujar la planta.");
+                System.out.println("No se puede plantar aquí.");
             }
         }
     }
@@ -240,14 +248,12 @@ public class InitialScreen extends BaseScreen {
             return false;
         }
 
-        // Verificar si hay obstáculos encima
-        /*
-        for (int r = 0; r < row; r++) {
-            if (mapMatrix[r][col] != 0) { // Si hay algo que no sea un bloque vacío
-                return false;
+        // Verificar si ya hay una planta en esa posición
+        for (Position plant : plantedPositions) {
+            if (plant.getX() == col * blockSize && plant.getY() == row * blockSize) {
+                return false; // Ya hay una planta aquí
             }
         }
-         */
 
         return true;
     }
