@@ -10,13 +10,9 @@ public class wood extends Item{
         super("wood", new Image(Objects.requireNonNull(Axe.class.getResourceAsStream("/other/wood.png"))), 1, position);
     }
 
+
     @Override
     public void use() {
 
-    }
-
-    @Override
-    public String getDescription() {
-        return "";
     }
 }

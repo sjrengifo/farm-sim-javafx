@@ -1,0 +1,52 @@
+package org.icesi.integrativetaskii.model;
+
+import org.icesi.integrativetaskii.model.Item;
+import org.icesi.integrativetaskii.model.Slot;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Inventory {
+
+    private List<Slot> inventorySlots;
+    private OnInventoryChangeListener onInventoryChangeListener;
+
+    public Inventory(int numberOfSlots) {
+        inventorySlots = new ArrayList<>();
+        // Inicializar los slots del inventario
+        for (int i = 0; i < numberOfSlots; i++) {
+            inventorySlots.add(new Slot());
+        }
+    }
+
+    public void addItemToInventory(Item item) {
+        for (Slot slot : inventorySlots) {
+            if (!slot.isEmpty() && slot.getFirstItem().equals(item)) {
+                if (slot.addItem(item)) {
+                    notifyInventoryChange(slot); // Notificar cambio
+                    return;
+                }
+            }
+        }
+    }
+
+    private void notifyInventoryChange(Slot slot) {
+        if (onInventoryChangeListener != null) {
+            onInventoryChangeListener.onInventoryChange(slot);
+        }
+    }
+
+    public List<Slot> getInventorySlots() {
+        return inventorySlots;
+    }
+
+    // Registro del listener
+    public void setOnInventoryChangeListener(OnInventoryChangeListener listener) {
+        this.onInventoryChangeListener = listener;
+    }
+
+    // Interfaz para manejar eventos de cambio
+    public interface OnInventoryChangeListener {
+        void onInventoryChange(Slot slot);
+    }
+}

@@ -1,8 +1,12 @@
 package org.icesi.integrativetaskii.model;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public abstract class Item {
+
     private String name;         // Nombre del ítem
     private Image icon;          // Icono o imagen que representa al ítem
     private int quantity;        // Cantidad de este ítem en el inventario
@@ -61,6 +65,8 @@ public abstract class Item {
     // Método abstracto para usar el ítem, que debe implementarse en subclases
     public abstract void use();
 
-    // Método abstracto para describir el ítem
-    public abstract String getDescription();
+
+    public Bounds getCollisionBounds() {
+        return new BoundingBox(position.getX(), position.getY(), getIcon().getWidth(), getIcon().getHeight());
+    }
 }

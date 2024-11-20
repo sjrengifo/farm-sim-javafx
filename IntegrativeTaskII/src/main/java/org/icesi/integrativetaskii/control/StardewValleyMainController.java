@@ -8,13 +8,13 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import org.icesi.integrativetaskii.model.Avatar;
-import org.icesi.integrativetaskii.model.Position;
-import org.icesi.integrativetaskii.model.Tree;
+import javafx.scene.text.Text;
+import org.icesi.integrativetaskii.model.*;
 import org.icesi.integrativetaskii.screens.BaseScreen;
 import org.icesi.integrativetaskii.screens.InitialScreen;
 import org.icesi.integrativetaskii.screens.SecondScreen;
@@ -32,11 +32,16 @@ public class StardewValleyMainController implements Initializable {
     private ArrayList<BaseScreen> screens;
     private boolean isRunning;
     public static int SCREEN = 0;
+    private int selectedSlotIndex = 0;
 
     // Inventario
     @FXML
     private HBox inventoryBar; // Vincúlalo desde tu archivo FXML o inicialízalo en código
-    private int currentSlot = 0;
+
+    @FXML
+    private AnchorPane rootPane;
+
+    public Inventory inventory;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -45,10 +50,9 @@ public class StardewValleyMainController implements Initializable {
         screens.add(new InitialScreen(canvas));
         screens.add(new SecondScreen(canvas));
 
-        // Inicializar inventario
-        initializeInventory();
 
         initActions();
+        initializeInventoryUI();
 
         isRunning = true;
 
@@ -79,10 +83,10 @@ public class StardewValleyMainController implements Initializable {
             // Detectar movimiento entre slots del inventario
             switch (event.getCode()) {
                 case A: // Mover a la izquierda
-                    moveInventorySelection(-1);
+                    moveInventorySelectionUI(-1);
                     break;
                 case D: // Mover a la derecha
-                    moveInventorySelection(1);
+                    moveInventorySelectionUI(1);
                     break;
                 default:
                     break;
@@ -94,50 +98,70 @@ public class StardewValleyMainController implements Initializable {
         });
     }
 
-    // Métodos del inventario
-    private void initializeInventory() {
-        // Crear barra de inventario si no está vinculada desde FXML
-        if (inventoryBar == null) {
-            inventoryBar = new HBox();
-        }
+    public void initializeInventoryUI() {
+        inventory = new Inventory(5);
+        inventoryBar = new HBox(10); // Espaciado entre slots
 
-        // Crear slots
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < inventory.getInventorySlots().size(); i++) {
             StackPane slotPane = new StackPane();
-            Rectangle slot = new Rectangle(50, 50); // Tamaño del slot
-            slot.setStroke(Color.BLACK);
-            slot.setFill(Color.BROWN);
-            slotPane.getChildren().add(slot);
+            Rectangle slotBackground = new Rectangle(50, 50, Color.BROWN);
+            slotBackground.setStroke(Color.BLACK);
+
+            slotPane.getChildren().add(slotBackground);
             inventoryBar.getChildren().add(slotPane);
         }
 
-        // Seleccionar el primer slot
-        highlightSlot(currentSlot);
+        inventoryBar.setLayoutX(500);
+        inventoryBar.setLayoutY(canvas.getHeight() - 70);
+
+        rootPane.getChildren().add(inventoryBar);
+
+        inventory.setOnInventoryChangeListener(this::updateInventoryUI);
     }
 
-    private void highlightSlot(int slotIndex) {
-        // Restablecer el estilo de todos los slots
-        for (int i = 0; i < inventoryBar.getChildren().size(); i++) {
-            StackPane slotPane = (StackPane) inventoryBar.getChildren().get(i);
-            Rectangle slot = (Rectangle) slotPane.getChildren().get(0);
-            slot.setStroke(Color.BLACK); // Restablecer el borde
+
+    private void updateInventoryUI(Slot slot) {
+        int slotIndex = inventory.getInventorySlots().indexOf(slot);
+        if (slotIndex == -1) return;
+
+        // Obtener el StackPane del slot correspondiente
+        StackPane slotPane = (StackPane) inventoryBar.getChildren().get(slotIndex);
+
+        // Limpiar el contenido actual
+        slotPane.getChildren().clear();
+
+        // Dibujar el fondo
+        Rectangle slotBackground = new Rectangle(50, 50);
+        slotBackground.setFill(Color.BROWN);
+        slotBackground.setStroke(Color.BLACK);
+        slotPane.getChildren().add(slotBackground);
+
+        // Dibujar ícono y cantidad si el slot contiene un ítem
+        if (!slot.isEmpty()) {
+            ImageView itemIcon = new ImageView(slot.getFirstItem().getIcon());
+            itemIcon.setFitWidth(40);
+            itemIcon.setFitHeight(40);
+
+            Text itemCount = new Text(String.valueOf(slot.getItemCount()));
+            itemCount.setFill(Color.WHITE);
+
+            slotPane.getChildren().addAll(itemIcon, itemCount);
         }
-
-        // Resaltar el slot actual
-        StackPane selectedSlotPane = (StackPane) inventoryBar.getChildren().get(slotIndex);
-        Rectangle selectedSlot = (Rectangle) selectedSlotPane.getChildren().get(0);
-        selectedSlot.setStroke(Color.WHITE); // Resaltar con amarillo
     }
 
-    private void moveInventorySelection(int direction) {
-        int nextSlot = currentSlot + direction;
-
+    private void moveInventorySelectionUI(int direction) {
+        int nextSlot = selectedSlotIndex + direction;
         if (nextSlot >= 0 && nextSlot < inventoryBar.getChildren().size()) {
-            currentSlot = nextSlot;
-            highlightSlot(currentSlot);
+            selectedSlotIndex = nextSlot;
+
+            // Actualizar visualmente el borde del slot seleccionado
+            for (int i = 0; i < inventoryBar.getChildren().size(); i++) {
+                StackPane slotPane = (StackPane) inventoryBar.getChildren().get(i);
+                Rectangle slotBackground = (Rectangle) slotPane.getChildren().get(0);
+                slotBackground.setStroke(i == selectedSlotIndex ? Color.WHITE : Color.BLACK);
+            }
         }
     }
-
 
 
 

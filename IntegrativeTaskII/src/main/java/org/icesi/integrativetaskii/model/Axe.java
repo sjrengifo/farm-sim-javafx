@@ -10,13 +10,9 @@ public class Axe extends Item{
 
     }
 
+
     @Override
     public void use() {
 
-    }
-
-    @Override
-    public String getDescription() {
-        return "";
     }
 }

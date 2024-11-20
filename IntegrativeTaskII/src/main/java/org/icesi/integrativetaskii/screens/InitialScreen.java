@@ -36,7 +36,8 @@ public class InitialScreen extends BaseScreen {
     private int tempAvatarPosY = 0;
     private final List<Position> plantedPositions = new ArrayList<>(); // Lista de posiciones de las plantas
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
-
+    private List<Item> itemsOnScreen;
+    private Inventory inventory;
 
 
     public InitialScreen(Canvas canvas) {
@@ -60,21 +61,22 @@ public class InitialScreen extends BaseScreen {
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
-
+        inventory = new Inventory(5);
         this.animalManager = new AnimalManager(this::increaseScore);
-
+        itemsOnScreen = new ArrayList<Item>();
         Position axePosition = new Position(400,450);
 
         this.axe = new Axe(axePosition);
         StackPane root = new StackPane();
 
-        checkCollisions();
+        itemsOnScreen.add(axe);
 
     }
 
     @Override
     public void paint() {
-        checkCollisions();
+
+        checkItemCollisions();
 
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
@@ -106,9 +108,12 @@ public class InitialScreen extends BaseScreen {
         gc.drawImage(tree1.getImage(), tree1.getPosition().getX(), tree1.getPosition().getY(),125,125);
         gc.drawImage(tree2.getImage(), tree2.getPosition().getX(), tree2.getPosition().getY(),125,125);
 
-        if(axe != null) {
-            gc.drawImage(axe.getIcon(), axe.getPosition().getX(), axe.getPosition().getY(), 45, 45);
+        for (Item item : itemsOnScreen) {
+            if (item != null) {
+                gc.drawImage(item.getIcon(), item.getPosition().getX(), item.getPosition().getY(), 45, 45);
+            }
         }
+
         /*
         if (drawPlant && plantPosition != null) {
             if  (tempAvatarPosX == 0 && tempAvatarPosY ==0) {
@@ -144,52 +149,7 @@ public class InitialScreen extends BaseScreen {
     }
 
 
-    public void checkCollisions() {
-        Tree[] trees = {
-                new Tree(new Position(100, 133)),
-                new Tree(new Position(30, 200)),
-                new Tree(new Position(400, 300))
-        };
 
-        boolean isColliding = false;
-
-        // Reset movement flags before checking collisions
-        avatar.allowMovement();
-
-        for (Tree tree : trees) {
-            Rectangle2D treeBounds = tree.getTrunkBounds();
-            Rectangle2D avBounds = avatar.getAvatarBounds();
-
-            // Check for intersection
-            if (treeBounds.intersects(avBounds)) {
-                isColliding = true; // Set collision flag
-
-                // Calculate collision direction
-                double deltaX = avatar.getPosition().getX() - tree.getPosition().getX();
-                double deltaY = avatar.getPosition().getY() - tree.getPosition().getY();
-
-                // Resolve collisions based on dominant direction
-                if (Math.abs(deltaX) > Math.abs(deltaY)) {
-                    if (deltaX > 0) {
-                        avatar.blockMovement("LEFT");
-                    } else {
-                        avatar.blockMovement("RIGHT");
-                    }
-                } else {
-                    if (deltaY > 0) {
-                        avatar.blockMovement("UP");
-                    } else {
-                        avatar.blockMovement("DOWN");
-                    }
-                }
-            }
-        }
-
-        // Allow movement only if no collisions were detected
-        if (!isColliding) {
-            avatar.allowMovement();
-        }
-    }
 
     public double calculateDistance(Position from, Position to){
         return Math.sqrt(
@@ -341,6 +301,19 @@ public class InitialScreen extends BaseScreen {
         if (event.getCode() == KeyCode.L) {
             isAchievementMenuOpen = false;
             System.out.println("Ocultando logros");
+        }
+    }
+
+    public void checkItemCollisions() {
+        Bounds avatarBounds = avatar.getCollisionBounds();
+
+        // Verificar colisiones con cada ítem
+        for (Item item : new ArrayList<>(itemsOnScreen)) { // Copia para evitar ConcurrentModificationException
+            if (item != null && avatarBounds.intersects(item.getCollisionBounds())) {
+                inventory.addItemToInventory(item); // Agregar al inventario
+                itemsOnScreen.remove(item); // Retirar el objeto de la pantalla
+                break; // Salir tras encontrar la colisión
+            }
         }
     }
 }

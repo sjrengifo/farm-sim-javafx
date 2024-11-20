@@ -70,7 +70,7 @@ public class Tree extends Obstacle {
 
 
     public Rectangle2D getBounds(){
-        return new Rectangle2D(position.getX(), position.getY(), collisionWidth, collisionHeight);
+        return new Rectangle2D(position.getX(), position.getY(), getImage().getWidth(), getImage().getHeight());
     }
 
     public Rectangle2D getTrunkBounds() {
