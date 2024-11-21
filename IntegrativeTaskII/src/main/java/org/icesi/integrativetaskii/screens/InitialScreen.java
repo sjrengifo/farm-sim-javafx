@@ -38,6 +38,7 @@ public class InitialScreen extends BaseScreen {
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
     private List<Item> itemsOnScreen;
     private Inventory inventory;
+    private Tree[] trees;
 
 
     public InitialScreen(Canvas canvas) {
@@ -71,6 +72,11 @@ public class InitialScreen extends BaseScreen {
 
         itemsOnScreen.add(axe);
 
+        this.trees = new Tree[] {
+                new Tree(new Position(100, 133)),
+                new Tree(new Position(30, 200)),
+                new Tree(new Position(400, 300))
+        };
     }
 
     @Override
@@ -85,13 +91,8 @@ public class InitialScreen extends BaseScreen {
 
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        Position treePosition = new Position(100, 133);
-        Position treePosition1 = new Position(30, 200);
-        Position treePosition2 = new Position(400, 300);
 
-        Tree tree = new Tree(treePosition);
-        Tree tree1 = new Tree(treePosition1);
-        Tree tree2 = new Tree(treePosition2);
+
         // Render the map
         int blockSize = 64;
         for (int row = 0; row < mapMatrix.length; row++) {
@@ -104,9 +105,14 @@ public class InitialScreen extends BaseScreen {
         }
         gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
         gc.drawImage(scareCrow, 600,200, 125, 125);
-        gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(),125,125);
-        gc.drawImage(tree1.getImage(), tree1.getPosition().getX(), tree1.getPosition().getY(),125,125);
-        gc.drawImage(tree2.getImage(), tree2.getPosition().getX(), tree2.getPosition().getY(),125,125);
+
+        for (Tree tree : trees) {
+            gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(), 125, 125);
+        }
+
+        checkCollisions(trees[0]);
+        checkCollisions(trees[1]);
+        checkCollisions(trees[2]);
 
         for (Item item : itemsOnScreen) {
             if (item != null) {
@@ -314,6 +320,33 @@ public class InitialScreen extends BaseScreen {
                 itemsOnScreen.remove(item); // Retirar el objeto de la pantalla
                 break; // Salir tras encontrar la colisión
             }
+        }
+    }
+
+    private void checkCollisions(Tree tree) {
+        Rectangle2D avatarBounds = avatar.getAvatarBounds();
+        Rectangle2D treeBounds = tree.getTrunkBounds();
+
+        if (avatarBounds.intersects(treeBounds)) {
+
+            // Bloquear movimiento si deseas que el Avatar no atraviese el árbol
+            if (avatarBounds.getMinY() < treeBounds.getMinY()) {
+                avatar.blockMovement("DOWN");
+                System.out.println("desde arriba");
+            } else if (avatarBounds.getMaxY() > treeBounds.getMaxY()) {
+                avatar.blockMovement("UP");
+                System.out.println("desde abajo");
+            } else if (avatarBounds.getMinX() < treeBounds.getMinX()) {
+                avatar.blockMovement("RIGHT");
+                System.out.println("desde izquierda");
+            } else if (avatarBounds.getMaxX() > treeBounds.getMaxX()) {
+                avatar.blockMovement("LEFT");
+                System.out.println("desde derecha");
+            }
+            System.out.println("Collision detected with tree at position: " + tree.getPosition().getX() + "y" + tree.getPosition().getY());
+        } else {
+            // Permitir movimiento si no hay colisión
+            avatar.allowMovement();
         }
     }
 }

@@ -44,6 +44,7 @@ Avatar {
         idles = new ArrayList<>();
         runs = new ArrayList<>();
 
+
         for (int i = 1; i < 6; i++) {
             Image idle = new Image(getClass().getResourceAsStream("/animation/player/idle/player-idle-"+i+".png"));
             idles.add(idle);
@@ -73,20 +74,7 @@ Avatar {
         }
     }
 
-    public void onMove() {
-        if (upPressed && canMoveUp) {
-            position.setY(position.getY() - 10);
-        }
-        if (down && canMoveDown) {
-            position.setY(position.getY() + 10);
-        }
-        if (right && canMoveRight) {
-            position.setX(position.getX() + 10);
-        }
-        if (left && canMoveLeft) {
-            position.setX(position.getX() - 10);
-        }
-    }
+
 
     public void setOnKeyPressed(KeyEvent event){
         switch (event.getCode()){
@@ -124,6 +112,21 @@ Avatar {
         );
     }
 
+    public void onMove() {
+        if (upPressed && canMoveUp) {
+            position.setY(position.getY() - 10);
+        }
+        if (down && canMoveDown) {
+            position.setY(position.getY() + 10);
+        }
+        if (right && canMoveRight) {
+            position.setX(position.getX() + 10);
+        }
+        if (left && canMoveLeft) {
+            position.setX(position.getX() - 10);
+        }
+    }
+
     public void blockMovement(String direction) {
         switch (direction) {
             case "UP":
@@ -142,24 +145,26 @@ Avatar {
     }
 
     public void allowMovement() {
-        canMoveUp = true;
+         canMoveUp = true;
          canMoveDown = true;
          canMoveLeft = true;
          canMoveRight = true;
     }
 
     public Rectangle2D getBounds(){
-        return new Rectangle2D(position.getX(), position.getY(), 10, 15);
+        return new Rectangle2D(position.getX(), position.getY(), idles.get(0).getWidth(), idles.get(0).getHeight());
     }
 
     public Rectangle2D getAvatarBounds(){
-        Rectangle2D treeBounds = getBounds();
-        double avatarWidth = treeBounds.getWidth()*0.9;
-        double avatarHeigth = treeBounds.getHeight()*0.9;
+        Rectangle2D avatarBounds = getBounds();
+        double avatarWidth = avatarBounds.getWidth()*0.9;
+        double avatarHeigth = avatarBounds.getHeight()*0.9;
 
-        double trunkX = treeBounds.getMinX() + (treeBounds.getWidth() - avatarWidth)/2;
+        double trunkX = avatarBounds.getMinX() + (avatarBounds.getWidth() - avatarWidth)/2;
 
-        double trunkY = treeBounds.getMinY() + (treeBounds.getHeight() - avatarHeigth)/2;
+        double trunkY = avatarBounds.getMinY() + (avatarBounds.getHeight() - avatarHeigth)/2;
         return new Rectangle2D(trunkX, trunkY, avatarWidth, avatarHeigth);
     }
+
+
 }
