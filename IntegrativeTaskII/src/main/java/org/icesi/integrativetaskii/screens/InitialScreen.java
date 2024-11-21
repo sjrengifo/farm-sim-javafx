@@ -10,6 +10,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
@@ -73,14 +74,23 @@ public class InitialScreen extends BaseScreen {
         itemsOnScreen.add(axe);
 
         this.trees = new Tree[] {
+                new Tree(new Position(400, 300)),
                 new Tree(new Position(100, 133)),
-                new Tree(new Position(30, 200)),
-                new Tree(new Position(400, 300))
+                new Tree(new Position(50, 250))
+
         };
+
+
     }
+
 
     @Override
     public void paint() {
+        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
+        checkCollisions(trees[0]);
+        checkCollisions(trees[1]);
+        checkCollisions(trees[2]);
 
         checkItemCollisions();
 
@@ -89,7 +99,7 @@ public class InitialScreen extends BaseScreen {
         }
 
 
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        //gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
 
 
@@ -110,15 +120,16 @@ public class InitialScreen extends BaseScreen {
             gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(), 125, 125);
         }
 
-        checkCollisions(trees[0]);
-        checkCollisions(trees[1]);
-        checkCollisions(trees[2]);
+
+
 
         for (Item item : itemsOnScreen) {
             if (item != null) {
                 gc.drawImage(item.getIcon(), item.getPosition().getX(), item.getPosition().getY(), 45, 45);
             }
         }
+
+
 
         /*
         if (drawPlant && plantPosition != null) {
@@ -152,6 +163,19 @@ public class InitialScreen extends BaseScreen {
         }
 
         //drawGrid(gc);
+
+        for (Tree tree : trees) {
+            Rectangle2D treeBounds = tree.getTrunkBounds(); // Obtener el hitbox del árbol
+
+            gc.setStroke(Color.RED);
+            gc.setLineWidth(2);
+            gc.strokeRect(
+                    treeBounds.getMinX(),
+                    treeBounds.getMinY(),
+                    treeBounds.getWidth(),
+                    treeBounds.getHeight()
+            );
+        }
     }
 
 
@@ -327,26 +351,24 @@ public class InitialScreen extends BaseScreen {
         Rectangle2D avatarBounds = avatar.getAvatarBounds();
         Rectangle2D treeBounds = tree.getTrunkBounds();
 
+
+
         if (avatarBounds.intersects(treeBounds)) {
 
             // Bloquear movimiento si deseas que el Avatar no atraviese el árbol
             if (avatarBounds.getMinY() < treeBounds.getMinY()) {
-                avatar.blockMovement("DOWN");
-                System.out.println("desde arriba");
+                avatar.setPosition(new Position(avatar.getPosition().getX(), avatar.getPosition().getY()-10));
+
             } else if (avatarBounds.getMaxY() > treeBounds.getMaxY()) {
-                avatar.blockMovement("UP");
-                System.out.println("desde abajo");
+                avatar.setPosition(new Position(avatar.getPosition().getX(), avatar.getPosition().getY()+10));
+
             } else if (avatarBounds.getMinX() < treeBounds.getMinX()) {
-                avatar.blockMovement("RIGHT");
-                System.out.println("desde izquierda");
+                avatar.setPosition(new Position(avatar.getPosition().getX()-10, avatar.getPosition().getY()));
+
             } else if (avatarBounds.getMaxX() > treeBounds.getMaxX()) {
-                avatar.blockMovement("LEFT");
-                System.out.println("desde derecha");
+                avatar.setPosition(new Position(avatar.getPosition().getX()+10, avatar.getPosition().getY()));
+
             }
-            System.out.println("Collision detected with tree at position: " + tree.getPosition().getX() + "y" + tree.getPosition().getY());
-        } else {
-            // Permitir movimiento si no hay colisión
-            avatar.allowMovement();
         }
     }
 }

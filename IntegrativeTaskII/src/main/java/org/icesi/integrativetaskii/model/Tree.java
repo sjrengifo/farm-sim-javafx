@@ -15,9 +15,11 @@ public class Tree extends Obstacle {
     private final double collisionWidth = 10.0;  // Anchura del área de colisión
     private final double collisionHeight = 50.0;
 
+
     public Tree(Position position) {
         this.image = new Image(Objects.requireNonNull(Tree.class.getResourceAsStream("/other/tree.png")));
         this.position = position;
+
     }
 
     public boolean isNear(Position playerPosition) {
@@ -75,8 +77,8 @@ public class Tree extends Obstacle {
 
     public Rectangle2D getTrunkBounds() {
         Rectangle2D treeBounds = getBounds();
-        double trunkWidth = treeBounds.getWidth() * 0.9; // Ancho original
-        double trunkHeight = treeBounds.getHeight() * 0.9; // Altura original
+        double trunkWidth = treeBounds.getWidth() * 0.5; // Ancho original
+        double trunkHeight = treeBounds.getHeight() * 0.5; // Altura original
 
         // Ajustar la posición X para que el tronco sea más grande hacia la izquierda
         double trunkX = treeBounds.getMinX() + (treeBounds.getWidth() - trunkWidth) / 2 - (trunkWidth * 0.1); // Aumentar hacia la izquierda
@@ -84,4 +86,5 @@ public class Tree extends Obstacle {
         double trunkY = treeBounds.getMinY() + (treeBounds.getHeight() - trunkHeight) / 2;
         return new Rectangle2D(trunkX, trunkY, trunkWidth * 1.1, trunkHeight); // Aumentar el ancho del tronco
     }
+
 }

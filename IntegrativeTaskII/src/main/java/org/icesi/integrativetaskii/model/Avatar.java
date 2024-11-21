@@ -127,29 +127,6 @@ Avatar {
         }
     }
 
-    public void blockMovement(String direction) {
-        switch (direction) {
-            case "UP":
-                canMoveUp = false;
-                break;
-            case "DOWN":
-                canMoveDown = false;
-                break;
-            case "LEFT":
-                canMoveLeft = false;
-                break;
-            case "RIGHT":
-                canMoveRight = false;
-                break;
-        }
-    }
-
-    public void allowMovement() {
-         canMoveUp = true;
-         canMoveDown = true;
-         canMoveLeft = true;
-         canMoveRight = true;
-    }
 
     public Rectangle2D getBounds(){
         return new Rectangle2D(position.getX(), position.getY(), idles.get(0).getWidth(), idles.get(0).getHeight());
