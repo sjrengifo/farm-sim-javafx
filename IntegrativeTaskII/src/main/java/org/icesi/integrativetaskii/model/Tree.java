@@ -77,14 +77,14 @@ public class Tree extends Obstacle {
 
     public Rectangle2D getTrunkBounds() {
         Rectangle2D treeBounds = getBounds();
-        double trunkWidth = treeBounds.getWidth() * 0.5; // Ancho original
+        double trunkWidth = treeBounds.getWidth() * 0.2; // Ancho original
         double trunkHeight = treeBounds.getHeight() * 0.5; // Altura original
 
         // Ajustar la posición X para que el tronco sea más grande hacia la izquierda
-        double trunkX = treeBounds.getMinX() + (treeBounds.getWidth() - trunkWidth) / 2 - (trunkWidth * 0.1); // Aumentar hacia la izquierda
+        double trunkX = treeBounds.getMinX() + (treeBounds.getWidth() - trunkWidth) / 2 - (trunkWidth); // Aumentar hacia la izquierda
 
         double trunkY = treeBounds.getMinY() + (treeBounds.getHeight() - trunkHeight) / 2;
-        return new Rectangle2D(trunkX, trunkY, trunkWidth * 1.1, trunkHeight); // Aumentar el ancho del tronco
+        return new Rectangle2D(trunkX, trunkY, trunkWidth * 0.9, trunkHeight*0.5); // Aumentar el ancho del tronco
     }
 
 }

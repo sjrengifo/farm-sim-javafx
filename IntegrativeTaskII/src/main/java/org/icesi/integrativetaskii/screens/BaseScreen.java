@@ -6,6 +6,7 @@ import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
 import org.icesi.integrativetaskii.model.Achievement;
 import org.icesi.integrativetaskii.model.AchievementTree;
+import org.icesi.integrativetaskii.model.Inventory;
 import org.icesi.integrativetaskii.model.Item;
 
 public abstract class BaseScreen {
@@ -21,11 +22,13 @@ public abstract class BaseScreen {
     protected Image thrGrass;
     protected Image crespoPlant;
     protected int score;
+    protected Inventory inventory;
 
     public BaseScreen(Canvas canvas) {
         this.canvas = canvas;
         this.isAchievementMenuOpen = false;
         this.gc = canvas.getGraphicsContext2D();
+
 
         this.achievementTree = new AchievementTree();
         this.score = 0;
@@ -50,5 +53,14 @@ public abstract class BaseScreen {
     public abstract void onKeyPressed(KeyEvent event);
 
     public abstract void onKeyReleased(KeyEvent event);
+
+    public Inventory getInventory() {
+        return inventory;
+    }
+
+    public void setInventory(Inventory inventory) {
+        this.inventory = inventory;
+    }
+
 
 }

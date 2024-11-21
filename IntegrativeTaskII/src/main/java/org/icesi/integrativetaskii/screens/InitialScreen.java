@@ -38,7 +38,7 @@ public class InitialScreen extends BaseScreen {
     private final List<Position> plantedPositions = new ArrayList<>(); // Lista de posiciones de las plantas
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
     private List<Item> itemsOnScreen;
-    private Inventory inventory;
+
     private Tree[] trees;
 
 
@@ -63,7 +63,6 @@ public class InitialScreen extends BaseScreen {
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
-        inventory = new Inventory(5);
         this.animalManager = new AnimalManager(this::increaseScore);
         itemsOnScreen = new ArrayList<Item>();
         Position axePosition = new Position(400,450);
@@ -93,6 +92,7 @@ public class InitialScreen extends BaseScreen {
         checkCollisions(trees[2]);
 
         checkItemCollisions();
+        mapCollitions();
 
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
@@ -115,6 +115,8 @@ public class InitialScreen extends BaseScreen {
         }
         gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
         gc.drawImage(scareCrow, 600,200, 125, 125);
+
+        avatar.paint();
 
         for (Tree tree : trees) {
             gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(), 125, 125);
@@ -148,7 +150,7 @@ public class InitialScreen extends BaseScreen {
             gc.drawImage(crespoPlant, position.getX(), position.getY(), 64, 64);
         }
 
-        avatar.paint();
+
         animalManager.drawAnimals(gc);
 
 
@@ -160,21 +162,6 @@ public class InitialScreen extends BaseScreen {
 
         if (isAchievementMenuOpen) {
             achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
-        }
-
-        //drawGrid(gc);
-
-        for (Tree tree : trees) {
-            Rectangle2D treeBounds = tree.getTrunkBounds(); // Obtener el hitbox del árbol
-
-            gc.setStroke(Color.RED);
-            gc.setLineWidth(2);
-            gc.strokeRect(
-                    treeBounds.getMinX(),
-                    treeBounds.getMinY(),
-                    treeBounds.getWidth(),
-                    treeBounds.getHeight()
-            );
         }
     }
 
@@ -335,14 +322,18 @@ public class InitialScreen extends BaseScreen {
     }
 
     public void checkItemCollisions() {
-        Bounds avatarBounds = avatar.getCollisionBounds();
+        if (avatar == null || itemsOnScreen == null || inventory == null) {
+            System.err.println("Referencia nula detectada en checkItemCollisions");
 
-        // Verificar colisiones con cada ítem
-        for (Item item : new ArrayList<>(itemsOnScreen)) { // Copia para evitar ConcurrentModificationException
+            return;
+        }
+
+        Bounds avatarBounds = avatar.getCollisionBounds();
+        for (Item item : new ArrayList<>(itemsOnScreen)) {
             if (item != null && avatarBounds.intersects(item.getCollisionBounds())) {
-                inventory.addItemToInventory(item); // Agregar al inventario
-                itemsOnScreen.remove(item); // Retirar el objeto de la pantalla
-                break; // Salir tras encontrar la colisión
+                inventory.addItemToInventory(item);
+                itemsOnScreen.remove(item);
+                break;
             }
         }
     }
@@ -371,4 +362,34 @@ public class InitialScreen extends BaseScreen {
             }
         }
     }
+
+    public void setInventory(Inventory inventory) {
+        this.inventory = inventory;
+    }
+
+    private void mapCollitions() {
+        double avatarWidth = avatar.getBounds().getWidth(); // Ancho del avatar
+        double avatarHeight = avatar.getBounds().getHeight(); // Alto del avatar
+
+        double x = avatar.getPosition().getX();
+        double y = avatar.getPosition().getY();
+
+        // Asegurarse de que el avatar permanezca dentro de los límites del canvas
+        if (x < 0) {
+            x = 0;
+        }
+        if (y < 0) {
+            y = 0;
+        }
+        if (x + avatarWidth > canvas.getWidth()) {
+            x = canvas.getWidth() - avatarWidth - 10;
+        }
+        if (y + avatarHeight > canvas.getHeight()) {
+            y = canvas.getHeight() - avatarHeight - 10;
+        }
+
+        // Actualizar la posición del avatar
+        avatar.setPosition(new Position(x, y));
+    }
+
 }

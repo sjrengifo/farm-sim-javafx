@@ -3,11 +3,14 @@ package org.icesi.integrativetaskii.control;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -34,6 +37,8 @@ public class StardewValleyMainController implements Initializable {
     public static int SCREEN = 0;
     private int selectedSlotIndex = 0;
 
+
+
     // Inventario
     @FXML
     private HBox inventoryBar; // Vincúlalo desde tu archivo FXML o inicialízalo en código
@@ -49,10 +54,16 @@ public class StardewValleyMainController implements Initializable {
         screens = new ArrayList<>(2);
         screens.add(new InitialScreen(canvas));
         screens.add(new SecondScreen(canvas));
+        for (BaseScreen screen : screens) {
+            screen.setInventory(inventory);
+        }
 
 
         initActions();
         initializeInventoryUI();
+        for (BaseScreen screen : screens) {
+            screen.setInventory(inventory);
+        }
 
         isRunning = true;
 
@@ -111,6 +122,8 @@ public class StardewValleyMainController implements Initializable {
             inventoryBar.getChildren().add(slotPane);
         }
 
+
+
         inventoryBar.setLayoutX(500);
         inventoryBar.setLayoutY(canvas.getHeight() - 70);
 
@@ -138,17 +151,23 @@ public class StardewValleyMainController implements Initializable {
 
         // Dibujar ícono y cantidad si el slot contiene un ítem
         if (!slot.isEmpty()) {
+            // Icono del ítem
             ImageView itemIcon = new ImageView(slot.getFirstItem().getIcon());
             itemIcon.setFitWidth(40);
             itemIcon.setFitHeight(40);
+            slotPane.getChildren().add(itemIcon);
 
+            // Número de cantidad
             Text itemCount = new Text(String.valueOf(slot.getItemCount()));
             itemCount.setFill(Color.WHITE);
+            itemCount.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
 
-            slotPane.getChildren().addAll(itemIcon, itemCount);
+            // Ajustar la posición del número usando StackPane.setAlignment
+            StackPane.setAlignment(itemCount, Pos.BOTTOM_RIGHT); // Parte inferior derecha
+            StackPane.setMargin(itemCount, new Insets(0, 5, 5, 0)); // Márgenes para ajustar posición
+            slotPane.getChildren().add(itemCount);
         }
     }
-
     private void moveInventorySelectionUI(int direction) {
         int nextSlot = selectedSlotIndex + direction;
         if (nextSlot >= 0 && nextSlot < inventoryBar.getChildren().size()) {
@@ -163,6 +182,7 @@ public class StardewValleyMainController implements Initializable {
         }
     }
 
-
-
+    public Inventory getInventory() {
+        return inventory;
+    }
 }

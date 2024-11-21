@@ -20,6 +20,7 @@ public class Inventory {
     }
 
     public void addItemToInventory(Item item) {
+        // Intentar agregar al slot con el mismo ítem
         for (Slot slot : inventorySlots) {
             if (!slot.isEmpty() && slot.getFirstItem().equals(item)) {
                 if (slot.addItem(item)) {
@@ -28,6 +29,18 @@ public class Inventory {
                 }
             }
         }
+
+        // Si no se encontró un slot compatible, agregar al primer slot vacío
+        for (Slot slot : inventorySlots) {
+            if (slot.isEmpty()) {
+                slot.addItem(item); // Agregar ítem
+                notifyInventoryChange(slot); // Notificar cambio
+                return;
+            }
+        }
+
+        // Si no hay slots disponibles, podrías manejar el caso (opcional)
+        System.out.println("El inventario está lleno. No se pudo agregar: " + item.getName());
     }
 
     private void notifyInventoryChange(Slot slot) {

@@ -13,6 +13,8 @@ public class Slot {
         return item;
     }
 
+
+
     /**
      * Añade un objeto al slot.
      *

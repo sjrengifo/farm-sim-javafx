@@ -1,16 +1,22 @@
 package org.icesi.integrativetaskii.screens;
 
+import javafx.geometry.Bounds;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyEvent;
-import org.icesi.integrativetaskii.model.Avatar;
-import org.icesi.integrativetaskii.model.Position;
+import org.icesi.integrativetaskii.model.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SecondScreen extends BaseScreen {
 
     private final int[][] mapMatrix;
     private Avatar avatar;
     private Image tree;
+    private Tree[] trees;
+    private List<Item> itemsOnScreen;
 
     public SecondScreen(Canvas canvas) {
         super(canvas);
@@ -29,13 +35,22 @@ public class SecondScreen extends BaseScreen {
         };
 
 
+        this.trees = new Tree[] {
+                new Tree(new Position(400, 300)),
+                new Tree(new Position(100, 133)),
+                new Tree(new Position(50, 250))
+
+        };
+
         this.avatar = new Avatar(canvas);
-        this.tree = new Image(getClass().getResourceAsStream("/other/tree.png"));
+
         avatar.setPosition(new Position(5, 525));
     }
 
     @Override
     public void paint() {
+        mapCollitions();
+
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         Image caucaImage = new Image(getClass().getResourceAsStream("/background/cauca.png"));
@@ -56,10 +71,12 @@ public class SecondScreen extends BaseScreen {
             }
         }
 
-
-        gc.drawImage(tree, 300,400, 125, 125);
-        gc.drawImage(tree, 700,300, 125, 125);
         avatar.paint();
+        for (Tree tree : trees) {
+            gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(), 125, 125);
+            checkCollisions(tree);
+        }
+
     }
 
 
@@ -82,5 +99,76 @@ public class SecondScreen extends BaseScreen {
     @Override
     public void onKeyReleased(KeyEvent event) {
         avatar.onKeyReleased(event);
+    }
+
+    public void checkItemCollisions() {
+        if (avatar == null || itemsOnScreen == null || inventory == null) {
+            System.err.println("Referencia nula detectada en checkItemCollisions");
+
+            return;
+        }
+
+        Bounds avatarBounds = avatar.getCollisionBounds();
+        for (Item item : new ArrayList<>(itemsOnScreen)) {
+            if (item != null && avatarBounds.intersects(item.getCollisionBounds())) {
+                inventory.addItemToInventory(item);
+                itemsOnScreen.remove(item);
+                break;
+            }
+        }
+    }
+
+    private void checkCollisions(Tree tree) {
+        Rectangle2D avatarBounds = avatar.getAvatarBounds();
+        Rectangle2D treeBounds = tree.getTrunkBounds();
+
+
+
+        if (avatarBounds.intersects(treeBounds)) {
+
+            // Bloquear movimiento si deseas que el Avatar no atraviese el árbol
+            if (avatarBounds.getMinY() < treeBounds.getMinY()) {
+                avatar.setPosition(new Position(avatar.getPosition().getX(), avatar.getPosition().getY()-10));
+
+            } else if (avatarBounds.getMaxY() > treeBounds.getMaxY()) {
+                avatar.setPosition(new Position(avatar.getPosition().getX(), avatar.getPosition().getY()+10));
+
+            } else if (avatarBounds.getMinX() < treeBounds.getMinX()) {
+                avatar.setPosition(new Position(avatar.getPosition().getX()-10, avatar.getPosition().getY()));
+
+            } else if (avatarBounds.getMaxX() > treeBounds.getMaxX()) {
+                avatar.setPosition(new Position(avatar.getPosition().getX()+10, avatar.getPosition().getY()));
+
+            }
+        }
+    }
+
+    public void setInventory(Inventory inventory) {
+        this.inventory = inventory;
+    }
+
+    private void mapCollitions() {
+        double avatarWidth = avatar.getBounds().getWidth(); // Ancho del avatar
+        double avatarHeight = avatar.getBounds().getHeight(); // Alto del avatar
+
+        double x = avatar.getPosition().getX();
+        double y = avatar.getPosition().getY();
+
+        // Asegurarse de que el avatar permanezca dentro de los límites del canvas
+        if (x < 0) {
+            x = 0;
+        }
+        if (y < 0) {
+            y = 0;
+        }
+        if (x + avatarWidth > canvas.getWidth()) {
+            x = canvas.getWidth() - avatarWidth - 10;
+        }
+        if (y + avatarHeight > canvas.getHeight()) {
+            y = canvas.getHeight() - avatarHeight - 10;
+        }
+
+        // Actualizar la posición del avatar
+        avatar.setPosition(new Position(x, y));
     }
 }
