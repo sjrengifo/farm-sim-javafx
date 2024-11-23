@@ -168,6 +168,44 @@ public class StardewValleyMainController implements Initializable {
             slotPane.getChildren().add(itemCount);
         }
     }
+
+    public void updateAvailableSlotsUI() {
+        // Recorre todos los slots del inventario
+        for (int i = 0; i < inventory.getInventorySlots().size(); i++) {
+            Slot slot = inventory.getInventorySlots().get(i);
+
+            // Obtener el StackPane del slot correspondiente
+            StackPane slotPane = (StackPane) inventoryBar.getChildren().get(i);
+
+            // Limpiar el contenido actual del slot
+            slotPane.getChildren().clear();
+
+            // Dibujar el fondo del slot
+            Rectangle slotBackground = new Rectangle(50, 50);
+            slotBackground.setFill(Color.BROWN);  // Color de fondo
+            slotBackground.setStroke(Color.BLACK);  // Bordes del slot
+            slotPane.getChildren().add(slotBackground);
+
+            // Si el slot contiene un ítem, dibujar el ítem visualmente
+            if (!slot.isEmpty()) {
+                // Icono del ítem
+                ImageView itemIcon = new ImageView(slot.getFirstItem().getIcon());
+                itemIcon.setFitWidth(40);
+                itemIcon.setFitHeight(40);
+                slotPane.getChildren().add(itemIcon);
+
+                // Mostrar la cantidad del ítem
+                Text itemCount = new Text(String.valueOf(slot.getFirstItem().getQuantity()));
+                itemCount.setFill(Color.WHITE);
+                itemCount.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
+                StackPane.setAlignment(itemCount, Pos.BOTTOM_RIGHT);
+                StackPane.setMargin(itemCount, new Insets(0, 5, 5, 0));
+                slotPane.getChildren().add(itemCount);
+            }
+        }
+    }
+
+
     private void moveInventorySelectionUI(int direction) {
         int nextSlot = selectedSlotIndex + direction;
         if (nextSlot >= 0 && nextSlot < inventoryBar.getChildren().size()) {

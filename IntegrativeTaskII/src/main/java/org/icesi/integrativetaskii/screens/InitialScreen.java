@@ -2,6 +2,8 @@ package org.icesi.integrativetaskii.screens;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -239,14 +241,14 @@ public class InitialScreen extends BaseScreen {
         }
 
         if (event.getCode() == KeyCode.C) {
-            if (selectedItem instanceof Axe) {
+            if (selectedItem instanceof Axe && !axe.isBroken()) {
                 for (Tree tree : trees) {
                     if (calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
                         tree.decreaseHealth(); // Reducir vida del árbol
                         axe.decreaseDurability(); // Reducir durabilidad del hacha
                         if (axe.isBroken()) {
                             System.out.println("El hacha se ha roto");
-                            inventory.getInventorySlots().remove(axe); // Remover del inventario si se rompe
+                            // removeItemFromInventory(axe); // Elimina el ítem
                         }
                         if (tree.isDead() && !tree.hasSpawnedWood()) {
                             spawnWood(tree.getPosition());
@@ -254,6 +256,15 @@ public class InitialScreen extends BaseScreen {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    public void removeItemFromInventory(Item item) {
+        for (Slot slot : inventory.getInventorySlots()) { // Itera por todos los slots
+            if (slot.getItems().contains(item)) { // Verifica si el ítem está en este slot
+                slot.removeItem(item); // Elimina el ítem del slot
+                break; // Sale del bucle al encontrar y eliminar el ítem
             }
         }
     }
