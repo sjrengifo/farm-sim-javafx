@@ -32,8 +32,9 @@ public abstract class BaseScreen {
 
         this.achievementTree = new AchievementTree();
         this.score = 0;
-        achievementTree.addAchievement(new Achievement("Recoger un objeto del suelo"));
+        achievementTree.addAchievement(new Achievement("Recoger hacha del suelo"));
         achievementTree.addAchievement(new Achievement("Plantar el primer cultivo"));
+        achievementTree.addAchievement(new Achievement("Cambiar de escenario"));
         loadBlockImages();
     }
 

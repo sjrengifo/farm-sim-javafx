@@ -96,6 +96,7 @@ public class InitialScreen extends BaseScreen {
 
         if (isAvatarOnPortal()) {
             StardewValleyMainController.SCREEN = 1;
+            achievementTree.addAchievement(new Achievement("Cambiar de escenario"));
         }
 
 
@@ -209,6 +210,7 @@ public class InitialScreen extends BaseScreen {
             if (canDrawPlant()) {
                 Position newPlantPosition = new Position(avatar.getPosition().getX(), avatar.getPosition().getY());
                 plantedPositions.add(newPlantPosition); // Agregar la nueva planta a la lista
+                completeAchievement("Plantar el primer cultivo");
                 System.out.println("Nueva planta añadida en: " + newPlantPosition);
             } else {
                 System.out.println("No se puede plantar aquí.");
@@ -333,6 +335,9 @@ public class InitialScreen extends BaseScreen {
             if (item != null && avatarBounds.intersects(item.getCollisionBounds())) {
                 inventory.addItemToInventory(item);
                 itemsOnScreen.remove(item);
+                if (item instanceof Axe){
+                    completeAchievement("Recoger hacha del suelo");
+                }
                 break;
             }
         }
