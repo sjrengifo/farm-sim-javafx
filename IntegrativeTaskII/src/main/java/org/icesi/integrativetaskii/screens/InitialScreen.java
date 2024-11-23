@@ -26,7 +26,6 @@ public class InitialScreen extends BaseScreen {
     private int portalY = 5;
     private AnimalManager animalManager;
     private Image scareCrow;
-    private Image tree;
     private Axe axe;
     private boolean drawPlant = false;
     private Position plantPosition = null;
@@ -35,6 +34,7 @@ public class InitialScreen extends BaseScreen {
     private final List<Position> plantedPositions = new ArrayList<>(); // Lista de posiciones de las plantas
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
     private List<Item> itemsOnScreen;
+    private Item selectedItem;
 
     private Tree[] trees;
 
@@ -217,12 +217,14 @@ public class InitialScreen extends BaseScreen {
         }
 
         if (event.getCode() == KeyCode.C) {
-            for (Tree tree : trees) {
-                if (calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
-                    tree.decreaseHealth(); // Reducir vida del árbol
-                    if (tree.isDead() && !tree.hasSpawnedWood()) {
-                        spawnWood(tree.getPosition());
-                        tree.setHasSpawnedWood(true); // Marcar el árbol como que ya generó madera
+            if (selectedItem instanceof Axe) {
+                for (Tree tree : trees) {
+                    if (calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
+                        tree.decreaseHealth(); // Reducir vida del árbol
+                        if (tree.isDead() && !tree.hasSpawnedWood()) {
+                            spawnWood(tree.getPosition());
+                            tree.setHasSpawnedWood(true); // Marcar el árbol como que ya generó madera
+                        }
                     }
                 }
             }
@@ -230,9 +232,29 @@ public class InitialScreen extends BaseScreen {
     }
 
     private void spawnWood(Position position) {
+        Position newPosition = new Position(position.getX(), position.getY());
+
+        // Mover la madera más lejos del avatar
+        if (calculateDistance(position, avatar.getPosition()) < 100) {
+            newPosition.setX(position.getX() + 100);
+            newPosition.setY(position.getY() + 100);
+        }
+
         Wood wood = new Wood(position);
+        wood.setInteractable(false); // Inicialmente no interactuable
         itemsOnScreen.add(wood);
+
+        // Retrasar interacción
+        new Thread(() -> {
+            try {
+                Thread.sleep(700); // Aumenta el tiempo antes de hacerlo interactuable
+                wood.setInteractable(true);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
     }
+
 
     private boolean canDrawPlant() {
         int blockSize = BLOCK_SIZE;
@@ -348,7 +370,14 @@ public class InitialScreen extends BaseScreen {
 
         Bounds avatarBounds = avatar.getCollisionBounds();
         for (Item item : new ArrayList<>(itemsOnScreen)) {
+            if (item != null && item instanceof Wood && !((Wood) item).isInteractable()) {
+                continue; // Ignorar madera no interactuable
+            }
+
             if (item != null && avatarBounds.intersects(item.getCollisionBounds())) {
+                if (item instanceof Wood && calculateDistance(item.getPosition(), avatar.getPosition()) < 50) {
+                    continue; // Evitar recoger si el avatar sigue muy cerca
+                }
                 inventory.addItemToInventory(item);
                 itemsOnScreen.remove(item);
                 if (item instanceof Axe){
@@ -386,6 +415,11 @@ public class InitialScreen extends BaseScreen {
 
     public void setInventory(Inventory inventory) {
         this.inventory = inventory;
+    }
+
+    public void setSelectedItem(Item item) {
+        this.selectedItem = item;
+        System.out.println("Selected item in InitialScreen: " + (item != null ? item.getName() : "None"));
     }
 
     private void mapCollitions() {

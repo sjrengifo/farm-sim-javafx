@@ -22,11 +22,10 @@ public class Inventory {
     public void addItemToInventory(Item item) {
         // Intentar agregar al slot con el mismo ítem
         for (Slot slot : inventorySlots) {
-            if (!slot.isEmpty() && slot.getFirstItem().equals(item)) {
-                if (slot.addItem(item)) {
-                    notifyInventoryChange(slot); // Notificar cambio
-                    return;
-                }
+            if (!slot.isEmpty() && slot.getFirstItem().getName().equals(item.getName())) {
+                slot.getFirstItem().addQuantity(item.getQuantity()); // Incrementar cantidad
+                notifyInventoryChange(slot); // Notificar cambio
+                return;
             }
         }
 

@@ -158,7 +158,7 @@ public class StardewValleyMainController implements Initializable {
             slotPane.getChildren().add(itemIcon);
 
             // Número de cantidad
-            Text itemCount = new Text(String.valueOf(slot.getItemCount()));
+            Text itemCount = new Text(String.valueOf(slot.getFirstItem().getQuantity())); // Obtén la cantidad actualizada
             itemCount.setFill(Color.WHITE);
             itemCount.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
 
@@ -180,7 +180,25 @@ public class StardewValleyMainController implements Initializable {
                 slotBackground.setStroke(i == selectedSlotIndex ? Color.WHITE : Color.BLACK);
             }
         }
+
+        // Actualizar el ítem seleccionado en la pantalla actual
+        Item selectedItem = getSelectedItem();
+        if (StardewValleyMainController.SCREEN == 0) {
+            InitialScreen initialScreen = (InitialScreen) screens.get(0);
+            initialScreen.setSelectedItem(selectedItem);
+        }
     }
+
+    public Item getSelectedItem() {
+        if (selectedSlotIndex >= 0 && selectedSlotIndex < inventory.getInventorySlots().size()) {
+            Slot selectedSlot = inventory.getInventorySlots().get(selectedSlotIndex);
+            if (!selectedSlot.isEmpty()) {
+                return selectedSlot.getFirstItem(); // Devuelve el primer ítem del slot
+            }
+        }
+        return null; // Retorna null si no hay ítem seleccionado o si el slot está vacío
+    }
+
 
     public Inventory getInventory() {
         return inventory;
