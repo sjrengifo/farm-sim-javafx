@@ -11,6 +11,7 @@ public class Tree extends Obstacle {
     private final double detectionRange = 30.0;
     private int health = 5;
     private Image image;
+    private boolean hasSpawnedWood;
 
     private final double collisionWidth = 10.0;  // Anchura del área de colisión
     private final double collisionHeight = 50.0;
@@ -19,7 +20,16 @@ public class Tree extends Obstacle {
     public Tree(Position position) {
         this.image = new Image(Objects.requireNonNull(Tree.class.getResourceAsStream("/other/tree.png")));
         this.position = position;
+        this.hasSpawnedWood = false;
 
+    }
+
+    public boolean hasSpawnedWood() {
+        return hasSpawnedWood;
+    }
+
+    public void setHasSpawnedWood(boolean hasSpawnedWood) {
+        this.hasSpawnedWood = hasSpawnedWood;
     }
 
     public boolean isNear(Position playerPosition) {
@@ -65,11 +75,9 @@ public class Tree extends Obstacle {
         }
     }
 
-    public boolean isDestroyed() {
+    public boolean isDead() {
         return health <= 0;
     }
-
-
 
     public Rectangle2D getBounds(){
         return new Rectangle2D(position.getX(), position.getY(), getImage().getWidth(), getImage().getHeight());

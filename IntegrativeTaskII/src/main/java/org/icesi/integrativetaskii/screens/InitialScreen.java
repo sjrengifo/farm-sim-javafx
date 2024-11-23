@@ -2,7 +2,6 @@ package org.icesi.integrativetaskii.screens;
 
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
@@ -10,12 +9,10 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
-import org.icesi.integrativetaskii.util.IDistance;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -120,7 +117,9 @@ public class InitialScreen extends BaseScreen {
         avatar.paint();
 
         for (Tree tree : trees) {
-            gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(), 125, 125);
+            if (!tree.isDead()) {
+                gc.drawImage(tree.getImage(), tree.getPosition().getX(), tree.getPosition().getY(), 125, 125);
+            }
         }
 
 
@@ -216,6 +215,23 @@ public class InitialScreen extends BaseScreen {
                 System.out.println("No se puede plantar aquí.");
             }
         }
+
+        if (event.getCode() == KeyCode.C) {
+            for (Tree tree : trees) {
+                if (calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
+                    tree.decreaseHealth(); // Reducir vida del árbol
+                    if (tree.isDead() && !tree.hasSpawnedWood()) {
+                        spawnWood(tree.getPosition());
+                        tree.setHasSpawnedWood(true); // Marcar el árbol como que ya generó madera
+                    }
+                }
+            }
+        }
+    }
+
+    private void spawnWood(Position position) {
+        Wood wood = new Wood(position);
+        itemsOnScreen.add(wood);
     }
 
     private boolean canDrawPlant() {
