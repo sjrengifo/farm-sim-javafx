@@ -163,10 +163,32 @@ public class InitialScreen extends BaseScreen {
         if (isAchievementMenuOpen) {
             achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
         }
+
+        if (selectedItem instanceof Axe) {
+            Axe axe = (Axe) selectedItem;
+            drawDurabilityBar(gc, axe.getDurability());
+        }
     }
 
+    private void drawDurabilityBar(GraphicsContext gc, int durability) {
+        int barWidth = 150;
+        int barHeight = 20;
+        int x = 20; // Posición en pantalla
+        int y = (int) canvas.getHeight() - 40;
 
+        // Fondo de la barra
+        gc.setFill(Color.RED);
+        gc.fillRect(x, y, barWidth, barHeight);
 
+        // Durabilidad restante
+        gc.setFill(Color.GREEN);
+        int filledWidth = (int) (barWidth * (durability / 100.0));
+        gc.fillRect(x, y, filledWidth, barHeight);
+
+        // Borde de la barra
+        gc.setStroke(Color.BLACK);
+        gc.strokeRect(x, y, barWidth, barHeight);
+    }
 
     public double calculateDistance(Position from, Position to){
         return Math.sqrt(
@@ -221,6 +243,11 @@ public class InitialScreen extends BaseScreen {
                 for (Tree tree : trees) {
                     if (calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
                         tree.decreaseHealth(); // Reducir vida del árbol
+                        axe.decreaseDurability(); // Reducir durabilidad del hacha
+                        if (axe.isBroken()) {
+                            System.out.println("El hacha se ha roto");
+                            inventory.getInventorySlots().remove(axe); // Remover del inventario si se rompe
+                        }
                         if (tree.isDead() && !tree.hasSpawnedWood()) {
                             spawnWood(tree.getPosition());
                             tree.setHasSpawnedWood(true); // Marcar el árbol como que ya generó madera
