@@ -11,6 +11,7 @@ public abstract class Item {
     private Image icon;          // Icono o imagen que representa al ítem
     private int quantity;        // Cantidad de este ítem en el inventario
     private Position position;
+    private int durability;
 
     // Constructor
     public Item(String name, Image icon, int quantity, Position position) {
@@ -68,5 +69,13 @@ public abstract class Item {
 
     public Bounds getCollisionBounds() {
         return new BoundingBox(position.getX(), position.getY(), getIcon().getWidth(), getIcon().getHeight());
+    }
+
+    public int getDurability() {
+        return durability;
+    }
+
+    public void setDurability(int durability) {
+        this.durability = durability;
     }
 }

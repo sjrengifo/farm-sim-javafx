@@ -86,9 +86,12 @@ public class InitialScreen extends BaseScreen {
     public void paint() {
         gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
-        checkCollisions(trees[0]);
-        checkCollisions(trees[1]);
-        checkCollisions(trees[2]);
+        for (Tree tree : trees) {
+            if(tree != null){
+            checkCollisions(tree);
+            }
+        }
+
 
         checkItemCollisions();
         mapCollitions();
@@ -192,6 +195,11 @@ public class InitialScreen extends BaseScreen {
         gc.strokeRect(x, y, barWidth, barHeight);
     }
 
+    private void repare(Item item) {
+        item.setDurability(100);
+        drawDurabilityBar(canvas.getGraphicsContext2D(), item.getDurability()); // Redibujar la barra
+    }
+
     public double calculateDistance(Position from, Position to){
         return Math.sqrt(
                 Math.pow(from.getX() - to.getX(), 2) + Math.pow(from.getY() - to.getY(), 2)
@@ -242,21 +250,37 @@ public class InitialScreen extends BaseScreen {
 
         if (event.getCode() == KeyCode.C) {
             if (selectedItem instanceof Axe && !axe.isBroken()) {
+                List<Tree> remainingTrees = new ArrayList<>(); // Lista temporal
+
                 for (Tree tree : trees) {
-                    if (calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
+                    if (tree != null && calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
                         tree.decreaseHealth(); // Reducir vida del árbol
                         axe.decreaseDurability(); // Reducir durabilidad del hacha
+
                         if (axe.isBroken()) {
                             System.out.println("El hacha se ha roto");
-                            // removeItemFromInventory(axe); // Elimina el ítem
+                            // removeItemFromInventory(axe); // Elimina el ítem si es necesario
                         }
-                        if (tree.isDead() && !tree.hasSpawnedWood()) {
-                            spawnWood(tree.getPosition());
-                            tree.setHasSpawnedWood(true); // Marcar el árbol como que ya generó madera
+
+                        if (tree.isDead()) {
+                            if (!tree.hasSpawnedWood()) {
+                                spawnWood(tree.getPosition());
+                                tree.setHasSpawnedWood(true); // Marcar que ya generó madera
+                            }
+                        } else {
+                            remainingTrees.add(tree); // Solo añadir árboles vivos
                         }
+                    } else if (tree != null) {
+                        remainingTrees.add(tree); // Si no interactúa, conservar
                     }
                 }
+
+                trees = remainingTrees.toArray(new Tree[0]); // Convertir de vuelta a arreglo
             }
+        }
+
+        if (event.getCode() == KeyCode.R){
+            repare(getSelectedItem());
         }
     }
 
@@ -485,4 +509,7 @@ public class InitialScreen extends BaseScreen {
         avatar.setPosition(new Position(x, y));
     }
 
+    public Item getSelectedItem() {
+        return selectedItem;
+    }
 }

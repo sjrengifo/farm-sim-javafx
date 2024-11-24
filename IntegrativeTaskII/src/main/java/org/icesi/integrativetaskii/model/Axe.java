@@ -31,4 +31,8 @@ public class Axe extends Item{
     public void use() {
 
     }
+
+    public void setDurability(int durability) {
+        this.durability = durability;
+    }
 }

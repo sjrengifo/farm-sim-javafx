@@ -3,8 +3,13 @@ package org.icesi.integrativetaskii.screens;
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.model.*;
 
 import java.util.ArrayList;
@@ -17,6 +22,12 @@ public class SecondScreen extends BaseScreen {
     private Image tree;
     private Tree[] trees;
     private List<Item> itemsOnScreen;
+    private static final int BLOCK_SIZE = 64;
+    private AnimalManager animalManager;
+    private final List<Position> plantedPositions = new ArrayList<>();
+    private Item selectedItem;
+    private Axe axe;
+
 
     public SecondScreen(Canvas canvas) {
         super(canvas);
@@ -43,6 +54,9 @@ public class SecondScreen extends BaseScreen {
         };
 
         this.avatar = new Avatar(canvas);
+        this.animalManager = new AnimalManager(this::increaseScore);
+        Position axePosition = new Position(400,450);
+        this.axe = new Axe(axePosition);
 
         avatar.setPosition(new Position(5, 525));
     }
@@ -77,6 +91,29 @@ public class SecondScreen extends BaseScreen {
             checkCollisions(tree);
         }
 
+        for (Position position : plantedPositions) {
+            gc.drawImage(crespoPlant, position.getX(), position.getY(), 64, 64);
+        }
+
+
+        animalManager.drawAnimals(gc);
+
+
+
+        gc.setFill(Color.WHITE);
+        gc.setFont(new Font("Arial", 20));
+        gc.fillText("Score: " + score, 715, 30);
+
+
+        if (isAchievementMenuOpen) {
+            achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
+        }
+
+        if (selectedItem instanceof Axe) {
+            Axe axe = (Axe) selectedItem;
+            drawDurabilityBar(gc, axe.getDurability());
+        }
+
     }
 
 
@@ -94,11 +131,71 @@ public class SecondScreen extends BaseScreen {
     @Override
     public void onKeyPressed(KeyEvent event) {
         avatar.setOnKeyPressed(event);
+        if (event.getCode() == KeyCode.X) {
+            animalManager.attackNearbyAnimals(avatar.getPosition());
+        }
+        if (event.getCode() == KeyCode.L) {
+            isAchievementMenuOpen = true;
+            System.out.println("Mostrando logros");
+        }
+
+        if (event.getCode() == KeyCode.P) {
+            // Verificar si se puede plantar una nueva planta
+            if (canDrawPlant()) {
+                Position newPlantPosition = new Position(avatar.getPosition().getX(), avatar.getPosition().getY());
+                plantedPositions.add(newPlantPosition); // Agregar la nueva planta a la lista
+                completeAchievement("Plantar el primer cultivo");
+                System.out.println("Nueva planta añadida en: " + newPlantPosition);
+            } else {
+                System.out.println("No se puede plantar aquí.");
+            }
+        }
+
+        if (event.getCode() == KeyCode.C) {
+            if (selectedItem instanceof Axe && !axe.isBroken()) {
+                List<Tree> remainingTrees = new ArrayList<>(); // Lista temporal
+
+                for (Tree tree : trees) {
+                    if (tree != null && calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
+                        tree.decreaseHealth(); // Reducir vida del árbol
+                        axe.decreaseDurability(); // Reducir durabilidad del hacha
+
+                        if (axe.isBroken()) {
+                            System.out.println("El hacha se ha roto");
+                            // removeItemFromInventory(axe); // Elimina el ítem si es necesario
+                        }
+
+                        if (tree.isDead()) {
+                            if (!tree.hasSpawnedWood()) {
+                                spawnWood(tree.getPosition());
+                                tree.setHasSpawnedWood(true); // Marcar que ya generó madera
+                            }
+                        } else {
+                            remainingTrees.add(tree); // Solo añadir árboles vivos
+                        }
+                    } else if (tree != null) {
+                        remainingTrees.add(tree); // Si no interactúa, conservar
+                    }
+                }
+
+                trees = remainingTrees.toArray(new Tree[0]); // Convertir de vuelta a arreglo
+            }
+        }
+
+        if (event.getCode() == KeyCode.R){
+            repare(getSelectedItem());
+        }
     }
 
     @Override
     public void onKeyReleased(KeyEvent event) {
+
         avatar.onKeyReleased(event);
+
+        if (event.getCode() == KeyCode.L) {
+            isAchievementMenuOpen = false;
+            System.out.println("Ocultando logros");
+        }
     }
 
     public void checkItemCollisions() {
@@ -170,5 +267,121 @@ public class SecondScreen extends BaseScreen {
 
         // Actualizar la posición del avatar
         avatar.setPosition(new Position(x, y));
+    }
+
+    private void spawnWood(Position position) {
+        Position newPosition = new Position(position.getX(), position.getY());
+
+        // Mover la madera más lejos del avatar
+        if (calculateDistance(position, avatar.getPosition()) < 100) {
+            newPosition.setX(position.getX() + 100);
+            newPosition.setY(position.getY() + 100);
+        }
+
+        Wood wood = new Wood(position);
+        wood.setInteractable(false); // Inicialmente no interactuable
+        itemsOnScreen.add(wood);
+
+        // Retrasar interacción
+        new Thread(() -> {
+            try {
+                Thread.sleep(700); // Aumenta el tiempo antes de hacerlo interactuable
+                wood.setInteractable(true);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+
+    private boolean canDrawPlant() {
+        int blockSize = BLOCK_SIZE;
+        int col = (int) ((avatar.getPosition().getX() + blockSize / 2) / blockSize); // Centrar el cálculo
+        int row = (int) ((avatar.getPosition().getY() + blockSize / 2) / blockSize); // Centrar el cálculo
+
+        // Validar si las coordenadas están dentro de los límites de la matriz
+        if (row < 0 || row >= mapMatrix.length || col < 0 || col >= mapMatrix[0].length) {
+            return false;
+        }
+
+        // Verificar si el bloque actual es un rockBlock
+        if (mapMatrix[row][col] != 2) {
+            return false;
+        }
+
+        // Verificar si ya hay una planta en la posición
+        for (Position plant : plantedPositions) {
+            if (plant.getX() == col * blockSize && plant.getY() == row * blockSize) {
+                return false; // Ya hay una planta aquí
+            }
+        }
+
+        return true;
+    }
+
+    public double calculateDistance(Position from, Position to){
+        return Math.sqrt(
+                Math.pow(from.getX() - to.getX(), 2) + Math.pow(from.getY() - to.getY(), 2)
+        );
+    }
+
+    public void increaseScore() {
+        score++;
+    }
+
+    public void completeAchievement(String achievementName) {
+        AchievementNode node = findAchievement(achievementTree.getRoot(), achievementName);
+        if (node != null) {
+            node.getAchievement().complete();
+        }
+    }
+
+    private AchievementNode findAchievement(AchievementNode node, String achievementName) {
+        if (node == null) {
+            return null;
+        }
+        if (node.getAchievement().getName().equals(achievementName)) {
+            return node;
+        }
+        int comparison = achievementName.compareTo(node.getAchievement().getName());
+        if (comparison < 0) {
+            return findAchievement(node.getLeft(), achievementName);
+        } else {
+            return findAchievement(node.getRight(), achievementName);
+        }
+    }
+
+    public void setSelectedItem(Item item) {
+        this.selectedItem = item;
+        System.out.println("Selected item in InitialScreen: " + (item != null ? item.getName() : "None"));
+    }
+
+    private void drawDurabilityBar(GraphicsContext gc, int durability) {
+        int barWidth = 150;
+        int barHeight = 20;
+        int x = 20; // Posición en pantalla
+        int y = (int) canvas.getHeight() - 40;
+
+        // Fondo de la barra
+        gc.setFill(Color.RED);
+        gc.fillRect(x, y, barWidth, barHeight);
+
+        // Durabilidad restante
+        gc.setFill(Color.GREEN);
+        int filledWidth = (int) (barWidth * (durability / 100.0));
+        gc.fillRect(x, y, filledWidth, barHeight);
+
+        // Borde de la barra
+        gc.setStroke(Color.BLACK);
+        gc.strokeRect(x, y, barWidth, barHeight);
+    }
+
+    private void repare(Item item) {
+        item.setDurability(100);
+        drawDurabilityBar(canvas.getGraphicsContext2D(), item.getDurability()); // Redibujar la barra
+    }
+
+    public Item getSelectedItem() {
+        return selectedItem;
     }
 }
