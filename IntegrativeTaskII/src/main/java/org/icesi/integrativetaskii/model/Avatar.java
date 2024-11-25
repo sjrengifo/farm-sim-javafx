@@ -35,23 +35,27 @@ Avatar {
     private boolean canMoveLeft = true;
     private boolean canMoveRight = true;
 
+    private final int[][] mapMatrix;
+    private final int blockSize;
 
 
-    public Avatar(Canvas canvas){
+
+    public Avatar(Canvas canvas, int[][] mapMatrix, int blockSize) {
         this.canvas = canvas;
         this.graphicsContext = canvas.getGraphicsContext2D();
-        position = new Position(100, 450);
-        idles = new ArrayList<>();
-        runs = new ArrayList<>();
-
+        this.position = new Position(100, 450);
+        this.idles = new ArrayList<>();
+        this.runs = new ArrayList<>();
+        this.mapMatrix = mapMatrix; // Referencia a la matriz del mapa
+        this.blockSize = blockSize; // Tamaño del bloque
 
         for (int i = 1; i < 6; i++) {
-            Image idle = new Image(getClass().getResourceAsStream("/animation/player/idle/player-idle-"+i+".png"));
+            Image idle = new Image(getClass().getResourceAsStream("/animation/player/idle/player-idle-" + i + ".png"));
             idles.add(idle);
         }
 
         for (int i = 1; i < 6; i++) {
-            Image run = new Image(getClass().getResourceAsStream("/animation/player/run/player-run-"+i+".png"));
+            Image run = new Image(getClass().getResourceAsStream("/animation/player/run/player-run-" + i + ".png"));
             runs.add(run);
         }
     }
@@ -74,6 +78,27 @@ Avatar {
         }
     }
 
+    private boolean isValidMove(double x, double y) {
+        // Ajustar las coordenadas del avatar al centro de su bloque
+        double adjustedX = x + (idles.get(0).getWidth() * 2) / 2;
+        double adjustedY = y + (idles.get(0).getHeight() * 2) / 2;
+
+        // Determinar la columna y fila en la matriz
+        int col = (int) (adjustedX / blockSize);
+        int row = (int) (adjustedY / blockSize);
+
+        // Verificar límites del mapa
+        if (row < 0 || row >= mapMatrix.length || col < 0 || col >= mapMatrix[0].length) {
+            return false; // Fuera de los límites
+        }
+
+        // Verificar si el bloque es agua
+        if (mapMatrix[row][col] == 1) {
+            return false; // Bloque de agua
+        }
+
+        return true; // Movimiento permitido
+    }
 
 
     public void setOnKeyPressed(KeyEvent event){
@@ -113,17 +138,28 @@ Avatar {
     }
 
     public void onMove() {
+        double nextX = position.getX();
+        double nextY = position.getY();
+
         if (upPressed && canMoveUp) {
-            position.setY(position.getY() - 10);
+            nextY -= 10;
         }
         if (down && canMoveDown) {
-            position.setY(position.getY() + 10);
+            nextY += 10;
         }
         if (right && canMoveRight) {
-            position.setX(position.getX() + 10);
+            nextX += 10;
         }
         if (left && canMoveLeft) {
-            position.setX(position.getX() - 10);
+            nextX -= 10;
+        }
+
+        // Validar la posición antes de mover
+        if (isValidMove(nextX, nextY)) {
+            position.setX(nextX);
+            position.setY(nextY);
+        } else {
+            System.out.println("Movimiento bloqueado: colisión con agua.");
         }
     }
 

@@ -62,7 +62,7 @@ public class InitialScreen extends BaseScreen {
 
         // Initialize the avatar
 
-        this.avatar = new Avatar(canvas);
+        this.avatar = new Avatar(canvas, mapMatrix, BLOCK_SIZE);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
         this.animalManager = new AnimalManager(this::increaseScore, mapMatrix, BLOCK_SIZE);

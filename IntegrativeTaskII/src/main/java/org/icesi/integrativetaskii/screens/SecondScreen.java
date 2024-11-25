@@ -53,7 +53,7 @@ public class SecondScreen extends BaseScreen {
 
         };
 
-        this.avatar = new Avatar(canvas);
+        this.avatar = new Avatar(canvas, mapMatrix, BLOCK_SIZE);
         //this.animalManager = new AnimalManager(this::increaseScore);
         Position axePosition = new Position(400,450);
         this.axe = new Axe(axePosition);
