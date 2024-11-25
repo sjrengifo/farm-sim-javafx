@@ -1,5 +1,7 @@
 package org.icesi.integrativetaskii.screens;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.paint.Color;
@@ -12,6 +14,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.util.Duration;
 import org.icesi.integrativetaskii.control.AnimalManager;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
@@ -62,9 +65,16 @@ public class InitialScreen extends BaseScreen {
         this.avatar = new Avatar(canvas);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
-        this.animalManager = new AnimalManager(this::increaseScore);
+        this.animalManager = new AnimalManager(this::increaseScore, mapMatrix, BLOCK_SIZE);
         itemsOnScreen = new ArrayList<Item>();
         Position axePosition = new Position(400,450);
+
+        // Timeline para movimiento suave
+        Timeline animalMovementTimeline = new Timeline(new KeyFrame(Duration.seconds(0.016), event -> {
+            animalManager.moveAnimals(mapMatrix, BLOCK_SIZE); // Movimiento suave
+        }));
+        animalMovementTimeline.setCycleCount(Timeline.INDEFINITE);
+        animalMovementTimeline.play();
 
         this.axe = new Axe(axePosition);
         StackPane root = new StackPane();
@@ -135,21 +145,6 @@ public class InitialScreen extends BaseScreen {
                 gc.drawImage(item.getIcon(), item.getPosition().getX(), item.getPosition().getY(), 45, 45);
             }
         }
-
-
-
-        /*
-        if (drawPlant && plantPosition != null) {
-            if  (tempAvatarPosX == 0 && tempAvatarPosY ==0) {
-                Position avatarPos = avatar.getPosition();
-                tempAvatarPosX = (int) avatarPos.getX();
-                tempAvatarPosY = (int) avatarPos.getY();
-                gc.drawImage(crespoPlant, tempAvatarPosX, tempAvatarPosY, 64, 64);
-            } else {
-                gc.drawImage(crespoPlant, tempAvatarPosX, tempAvatarPosY, 64, 64);
-            }
-        }
-         */
 
         for (Position position : plantedPositions) {
             gc.drawImage(crespoPlant, position.getX(), position.getY(), 64, 64);
@@ -241,6 +236,7 @@ public class InitialScreen extends BaseScreen {
             if (canDrawPlant()) {
                 Position newPlantPosition = new Position(avatar.getPosition().getX(), avatar.getPosition().getY());
                 plantedPositions.add(newPlantPosition); // Agregar la nueva planta a la lista
+                increaseScore();
                 completeAchievement("Plantar el primer cultivo");
                 System.out.println("Nueva planta añadida en: " + newPlantPosition);
             } else {

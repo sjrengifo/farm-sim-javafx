@@ -21,6 +21,46 @@ public class Animal implements Runnable {
         this.speed = 5;
     }
 
+    public Position getPosition() {
+        return position;
+    }
+
+    public void setPosition(Position position) {
+        this.position = position;
+    }
+
+    public void setHealth(int health) {
+        this.health = health;
+    }
+
+    public Image getImage() {
+        return image;
+    }
+
+    public void setImage(Image image) {
+        this.image = image;
+    }
+
+    public boolean isMoving() {
+        return isMoving;
+    }
+
+    public void setMoving(boolean moving) {
+        isMoving = moving;
+    }
+
+    public double getDetectionRange() {
+        return detectionRange;
+    }
+
+    public int getSpeed() {
+        return speed;
+    }
+
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+
     public boolean isNear(Position playerPosition) {
         double distance = Math.sqrt(
                 Math.pow(playerPosition.getX() - position.getX(), 2) +
