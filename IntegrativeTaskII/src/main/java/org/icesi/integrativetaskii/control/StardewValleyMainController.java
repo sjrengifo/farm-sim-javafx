@@ -35,7 +35,6 @@ public class StardewValleyMainController implements Initializable {
     private int selectedSlotIndex = 0;
 
 
-
     // Inventario
     @FXML
     private HBox inventoryBar; // Vincúlalo desde tu archivo FXML o inicialízalo en código
@@ -49,7 +48,7 @@ public class StardewValleyMainController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         this.graphicsContext = canvas.getGraphicsContext2D();
         screens = new ArrayList<>(3);
-        screens.add(new InitialScreen(canvas));
+        screens.add(new InitialScreen(canvas, this));
         screens.add(new DesertScreen(canvas));
         screens.add(new SecondScreen(canvas));
         for (BaseScreen screen : screens) {

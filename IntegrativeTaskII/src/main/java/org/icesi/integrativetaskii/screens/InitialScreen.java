@@ -2,6 +2,8 @@ package org.icesi.integrativetaskii.screens;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Bounds;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.paint.Color;
@@ -42,12 +44,12 @@ public class InitialScreen extends BaseScreen {
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
     private List<Item> itemsOnScreen;
     private Item selectedItem;
-
+    private StardewValleyMainController mainController;
     private Tree[] trees;
 
-
-    public InitialScreen(Canvas canvas) {
+    public InitialScreen(Canvas canvas, StardewValleyMainController controller) {
         super(canvas);
+        this.mainController = controller;  // Guardamos la instancia del controlador
 
         this.mapMatrix = new int[][]{
                 {1, 1, 1, 1, 1, 1, 0, 0, 2, 2, 2, 0, 0},
@@ -113,8 +115,6 @@ public class InitialScreen extends BaseScreen {
             StardewValleyMainController.SCREEN = 1;
             achievementTree.addAchievement(new Achievement("Cambiar de escenario"));
         }
-
-
         //gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
 
@@ -279,7 +279,27 @@ public class InitialScreen extends BaseScreen {
         }
 
         if (event.getCode() == KeyCode.R){
-            repare(getSelectedItem());
+            repairAxe();
+        }
+    }
+
+    private void repairAxe() {
+        // Encontrar las dos maderas en el inventario y eliminarlas
+        int woodToRemove = 2;
+        for (Slot slot : inventory.getInventorySlots()) {
+            for (Item item : new ArrayList<>(slot.getItems())) {
+                if (item instanceof Wood) {
+                    if (item.getQuantity() >= 2) {
+                        item.setQuantity(item.getQuantity() - woodToRemove); // Eliminar la madera del inventario
+                        repare(getSelectedItem());
+                        mainController.updateAvailableSlotsUI();
+                        if (item.getQuantity() <= 0) {
+                            //slot.setItem(null);
+                            //slot.removeItem(item); // Eliminar la madera del inventario
+                        }
+                    }
+                }
+            }
         }
     }
 

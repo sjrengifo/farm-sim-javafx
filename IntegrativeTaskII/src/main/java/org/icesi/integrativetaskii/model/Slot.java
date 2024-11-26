@@ -13,7 +13,9 @@ public class Slot {
         return item;
     }
 
-
+    public void setItem(Item item) {
+        this.item = item;
+    }
 
     /**
      * Añade un objeto al slot.
