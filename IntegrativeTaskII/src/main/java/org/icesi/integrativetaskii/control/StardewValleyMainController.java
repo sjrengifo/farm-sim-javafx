@@ -7,10 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
@@ -19,12 +16,12 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import org.icesi.integrativetaskii.model.*;
 import org.icesi.integrativetaskii.screens.BaseScreen;
+import org.icesi.integrativetaskii.screens.DesertScreen;
 import org.icesi.integrativetaskii.screens.InitialScreen;
 import org.icesi.integrativetaskii.screens.SecondScreen;
 
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.ResourceBundle;
 
 public class StardewValleyMainController implements Initializable {
@@ -51,8 +48,9 @@ public class StardewValleyMainController implements Initializable {
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         this.graphicsContext = canvas.getGraphicsContext2D();
-        screens = new ArrayList<>(2);
+        screens = new ArrayList<>(3);
         screens.add(new InitialScreen(canvas));
+        screens.add(new DesertScreen(canvas));
         screens.add(new SecondScreen(canvas));
         for (BaseScreen screen : screens) {
             screen.setInventory(inventory);

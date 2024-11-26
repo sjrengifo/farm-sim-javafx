@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 
 public class AnimalManager {
     private List<Animal> animals;
-    private final Runnable increaseScoreCallback;
+    private Runnable increaseScoreCallback;
 
     public AnimalManager(Runnable increaseScoreCallback, int[][] mapMatrix, int blockSize) {
         this.increaseScoreCallback = increaseScoreCallback;

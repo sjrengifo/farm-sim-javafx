@@ -16,6 +16,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.util.Duration;
 import org.icesi.integrativetaskii.control.AnimalManager;
+import org.icesi.integrativetaskii.control.AnimalManagerCamel;
 import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
 
@@ -30,6 +31,7 @@ public class InitialScreen extends BaseScreen {
     private int portalX = 5;
     private int portalY = 5;
     private AnimalManager animalManager;
+    private AnimalManagerCamel animalManagerCamel;
     private Image scareCrow;
     private Axe axe;
     private boolean drawPlant = false;
@@ -66,6 +68,7 @@ public class InitialScreen extends BaseScreen {
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
         this.scareCrow = new Image(getClass().getResourceAsStream("/other/scareCrow.png"));
         this.animalManager = new AnimalManager(this::increaseScore, mapMatrix, BLOCK_SIZE);
+        this.animalManagerCamel = new AnimalManagerCamel(this::increaseScore, mapMatrix, BLOCK_SIZE);
         itemsOnScreen = new ArrayList<Item>();
         Position axePosition = new Position(400,450);
 
