@@ -20,6 +20,7 @@ public abstract class BaseScreen {
     protected Image rockBlock;
     protected Image secGrass;
     protected Image thrGrass;
+    protected Image desertBlock;
     protected Image crespoPlant;
     protected int score;
     protected Inventory inventory;
@@ -44,6 +45,7 @@ public abstract class BaseScreen {
         rockBlock = new Image(getClass().getResourceAsStream("/blocks/road.png"));
         secGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
         thrGrass = new Image(getClass().getResourceAsStream("/blocks/betterGrass2.png"));
+        desertBlock = new Image(getClass().getResourceAsStream("/blocks/Desert.png"));
         crespoPlant = new Image(getClass().getResourceAsStream("/plants/crespo.png"));
     }
 
