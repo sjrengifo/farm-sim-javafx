@@ -112,7 +112,7 @@ public class InitialScreen extends BaseScreen {
         mapCollitions();
 
         if (isAvatarOnPortal()) {
-            StardewValleyMainController.SCREEN = 1;
+            StardewValleyMainController.SCREEN = 2;
             achievementTree.addAchievement(new Achievement("Cambiar de escenario"));
         }
         //gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());

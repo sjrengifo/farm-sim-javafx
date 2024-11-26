@@ -33,6 +33,7 @@ public class StardewValleyMainController implements Initializable {
     private boolean isRunning;
     public static int SCREEN = 0;
     private int selectedSlotIndex = 0;
+    private static StardewValleyMainController instance;
 
 
     // Inventario
@@ -55,9 +56,9 @@ public class StardewValleyMainController implements Initializable {
             screen.setInventory(inventory);
         }
 
-
-        initActions();
         initializeInventoryUI();
+        initActions();
+
         for (BaseScreen screen : screens) {
             screen.setInventory(inventory);
         }
@@ -222,6 +223,11 @@ public class StardewValleyMainController implements Initializable {
             InitialScreen initialScreen = (InitialScreen) screens.get(0);
             initialScreen.setSelectedItem(selectedItem);
         }
+
+        if (StardewValleyMainController.SCREEN == 2) {
+            SecondScreen secondScreen = (SecondScreen) screens.get(2);
+            secondScreen.setSelectedItem(selectedItem);
+        }
     }
 
     public Item getSelectedItem() {
@@ -237,5 +243,12 @@ public class StardewValleyMainController implements Initializable {
 
     public Inventory getInventory() {
         return inventory;
+    }
+
+    public static StardewValleyMainController getInstance() {
+        if (instance == null) {
+            instance = new StardewValleyMainController();
+        }
+        return instance;
     }
 }

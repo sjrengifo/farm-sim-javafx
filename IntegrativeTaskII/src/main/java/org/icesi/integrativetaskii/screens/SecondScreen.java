@@ -10,6 +10,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import org.icesi.integrativetaskii.control.AnimalManager;
+import org.icesi.integrativetaskii.control.StardewValleyMainController;
 import org.icesi.integrativetaskii.model.*;
 
 import java.util.ArrayList;
@@ -27,10 +28,15 @@ public class SecondScreen extends BaseScreen {
     private final List<Position> plantedPositions = new ArrayList<>();
     private Item selectedItem;
     private Axe axe;
+    private Image portalImage;
+    private int portalX = 5;
+    private int portalY = 5;
+
 
 
     public SecondScreen(Canvas canvas) {
         super(canvas);
+
 
         this.mapMatrix = new int[][]{
                 {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -46,19 +52,25 @@ public class SecondScreen extends BaseScreen {
         };
 
 
+        StardewValleyMainController controller = StardewValleyMainController.getInstance();
+        this.inventory = controller.getInventory();
+
         this.trees = new Tree[] {
                 new Tree(new Position(400, 300)),
-                new Tree(new Position(100, 133)),
                 new Tree(new Position(50, 250))
 
         };
 
         this.avatar = new Avatar(canvas, mapMatrix, BLOCK_SIZE);
-        //this.animalManager = new AnimalManager(this::increaseScore);
+
         Position axePosition = new Position(400,450);
         this.axe = new Axe(axePosition);
 
+        itemsOnScreen = new ArrayList<Item>();
+
         avatar.setPosition(new Position(5, 525));
+
+        this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
     }
 
     @Override
@@ -75,6 +87,11 @@ public class SecondScreen extends BaseScreen {
 
         int blockSize = 64;
         int startRow = (int) (halfHeight / blockSize);
+
+        if (isAvatarOnPortal()) {
+            StardewValleyMainController.SCREEN = 1;
+            achievementTree.addAchievement(new Achievement("Cambiar de escenario"));
+        }
 
         for (int row = startRow; row < mapMatrix.length; row++) {
             for (int col = 0; col < mapMatrix[row].length; col++) {
@@ -96,26 +113,29 @@ public class SecondScreen extends BaseScreen {
         }
 
 
-        animalManager.drawAnimals(gc);
-
-
-
         gc.setFill(Color.WHITE);
         gc.setFont(new Font("Arial", 20));
         gc.fillText("Score: " + score, 715, 30);
-
+        gc.drawImage(portalImage, portalX * blockSize, portalY * blockSize, blockSize, blockSize);
 
         if (isAchievementMenuOpen) {
             achievementTree.paint(gc, 100, 100);  // Dibuja el árbol de logros en el canvas
         }
 
         if (selectedItem instanceof Axe) {
-            Axe axe = (Axe) selectedItem;
+            axe = (Axe) selectedItem;
             drawDurabilityBar(gc, axe.getDurability());
         }
 
     }
 
+    private boolean isAvatarOnPortal() {
+        int blockSize = 55;
+        double avatarX = avatar.getPosition().getX();
+        double avatarY = avatar.getPosition().getY();
+        return (avatarX >= portalX * blockSize && avatarX < (portalX + 1) * blockSize) &&
+                (avatarY >= portalY * blockSize && avatarY < (portalY + 1) * blockSize);
+    }
 
     private Image getBlockImage(int blockType) {
         return switch (blockType) {
@@ -131,9 +151,7 @@ public class SecondScreen extends BaseScreen {
     @Override
     public void onKeyPressed(KeyEvent event) {
         avatar.setOnKeyPressed(event);
-        if (event.getCode() == KeyCode.X) {
-            animalManager.attackNearbyAnimals(avatar.getPosition());
-        }
+
         if (event.getCode() == KeyCode.L) {
             isAchievementMenuOpen = true;
             System.out.println("Mostrando logros");
@@ -159,7 +177,6 @@ public class SecondScreen extends BaseScreen {
                     if (tree != null && calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
                         tree.decreaseHealth(); // Reducir vida del árbol
                         axe.decreaseDurability(); // Reducir durabilidad del hacha
-
                         if (axe.isBroken()) {
                             System.out.println("El hacha se ha roto");
                             // removeItemFromInventory(axe); // Elimina el ítem si es necesario
@@ -198,22 +215,7 @@ public class SecondScreen extends BaseScreen {
         }
     }
 
-    public void checkItemCollisions() {
-        if (avatar == null || itemsOnScreen == null || inventory == null) {
-            System.err.println("Referencia nula detectada en checkItemCollisions");
 
-            return;
-        }
-
-        Bounds avatarBounds = avatar.getCollisionBounds();
-        for (Item item : new ArrayList<>(itemsOnScreen)) {
-            if (item != null && avatarBounds.intersects(item.getCollisionBounds())) {
-                inventory.addItemToInventory(item);
-                itemsOnScreen.remove(item);
-                break;
-            }
-        }
-    }
 
     private void checkCollisions(Tree tree) {
         Rectangle2D avatarBounds = avatar.getAvatarBounds();
@@ -384,4 +386,8 @@ public class SecondScreen extends BaseScreen {
     public Item getSelectedItem() {
         return selectedItem;
     }
+
+
+
+
 }

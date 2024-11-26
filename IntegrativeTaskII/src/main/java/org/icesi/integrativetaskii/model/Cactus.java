@@ -83,13 +83,13 @@ public class Cactus  extends Obstacle{
 
     public Rectangle2D getTrunkBounds() {
         Rectangle2D cactusBounds = getBounds();
-        double trunkWidth = cactusBounds.getWidth() * 0.2; // Ancho original
-        double trunkHeight = cactusBounds.getHeight() * 0.5; // Altura original
+        double trunkWidth = cactusBounds.getWidth() * 0.10; // Ancho original
+        double trunkHeight = cactusBounds.getHeight() * 0.4; // Altura original
 
-        // Ajustar la posición X para que el tronco sea más grande hacia la izquierda
-        double trunkX = cactusBounds.getMinX() + (cactusBounds.getWidth() - trunkWidth) / 2 - (trunkWidth); // Aumentar hacia la izquierda
+        // Ajustar la posición X y Y para mover el tronco más hacia arriba y a la izquierda
+        double trunkX = cactusBounds.getMinX() + (cactusBounds.getWidth() - trunkWidth) / 2 - 140; // Mueve 10 px hacia la izquierda
+        double trunkY = cactusBounds.getMinY() + (cactusBounds.getHeight() - trunkHeight) / 2 - 70; // Mueve 10 px hacia arriba
 
-        double trunkY = cactusBounds.getMinY() + (cactusBounds.getHeight() - trunkHeight) / 2;
-        return new Rectangle2D(trunkX, trunkY, trunkWidth * 0.9, trunkHeight*0.5); // Aumentar el ancho del tronco
+        return new Rectangle2D(trunkX, trunkY, trunkWidth * 0.9, trunkHeight * 0.5); // Aumentar el ancho del tronco si es necesario
     }
 }

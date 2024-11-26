@@ -26,7 +26,7 @@ public class DesertScreen extends BaseScreen{
     private Avatar avatar;
     private Image portalImage;
     private int portalX = 7; // Nueva posición del portal
-    private int portalY = 7;
+    private int portalY = 5;
     private AnimalManagerCamel animalManager;
     private Shovel shovel;
     private boolean drawPlant = false;
@@ -83,7 +83,7 @@ public class DesertScreen extends BaseScreen{
 
     @Override
     public void paint() {
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+
 
         for (Cactus cactus : cactuss) {
             if(cactus != null){
@@ -96,7 +96,7 @@ public class DesertScreen extends BaseScreen{
         mapCollitions();
 
         if (isAvatarOnPortal()) {
-            StardewValleyMainController.SCREEN = 2;
+            StardewValleyMainController.SCREEN = 0;
             achievementTree.addAchievement(new Achievement("Cambiar de escenario"));
         }
 
@@ -157,6 +157,7 @@ public class DesertScreen extends BaseScreen{
             Shovel shovel = (Shovel) selectedItem;
             drawDurabilityBar(gc, shovel.getDurability());
         }
+        
     }
 
     private void drawDurabilityBar(GraphicsContext gc, int durability) {
