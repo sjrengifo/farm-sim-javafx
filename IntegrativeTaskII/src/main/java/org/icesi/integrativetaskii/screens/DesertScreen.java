@@ -33,6 +33,7 @@ public class DesertScreen extends BaseScreen{
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
     private List<Item> itemsOnScreen;
     private Item selectedItem;
+    private StardewValleyMainController mainController;
 
 
     private Cactus[] cactuss;
@@ -250,9 +251,9 @@ public class DesertScreen extends BaseScreen{
                         }
 
                         if (cactus.isDead()) {
-                            if (!cactus.hasSpawnedWood()) {
-                                spawnWood(cactus.getPosition());
-                                cactus.setHasSpawnedWood(true); // Marcar que ya generó madera
+                            if (!cactus.hasSpawnedCactusFruit()) {
+                                spawncactusFruit(cactus.getPosition());
+                                cactus.setHasSpawnedCactusFruit(true);
                             }
                         } else {
                             remainingCactuss.add(cactus); // Solo añadir árboles vivos
@@ -271,6 +272,26 @@ public class DesertScreen extends BaseScreen{
         }
     }
 
+    private void repairShovel() {
+        // Encontrar las dos maderas en el inventario y eliminarlas
+        int woodToRemove = 2;
+        for (Slot slot : inventory.getInventorySlots()) {
+            for (Item item : new ArrayList<>(slot.getItems())) {
+                if (item instanceof Wood) {
+                    if (item.getQuantity() >= 2) {
+                        item.setQuantity(item.getQuantity() - woodToRemove);
+                        repare(getSelectedItem());
+                        mainController.updateAvailableSlotsUI();
+                        if (item.getQuantity() <= 0) {
+                            //slot.setItem(null);
+                            //slot.removeItem(item); // Eliminar la madera del inventario
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     public void removeItemFromInventory(Item item) {
         for (Slot slot : inventory.getInventorySlots()) { // Itera por todos los slots
             if (slot.getItems().contains(item)) { // Verifica si el ítem está en este slot
@@ -280,24 +301,24 @@ public class DesertScreen extends BaseScreen{
         }
     }
 
-    private void spawnWood(Position position) {
+    private void spawncactusFruit(Position position) {
         Position newPosition = new Position(position.getX(), position.getY());
 
-        // Mover la madera más lejos del avatar
+
         if (calculateDistance(position, avatar.getPosition()) < 100) {
             newPosition.setX(position.getX() + 100);
             newPosition.setY(position.getY() + 100);
         }
 
-        Wood wood = new Wood(position);
-        wood.setInteractable(false); // Inicialmente no interactuable
-        itemsOnScreen.add(wood);
+        CactusFruit cactusFruit = new CactusFruit(position);
+        cactusFruit.setInteractable(false); // Inicialmente no interactuable
+        itemsOnScreen.add(cactusFruit);
 
         // Retrasar interacción
         new Thread(() -> {
             try {
                 Thread.sleep(700); // Aumenta el tiempo antes de hacerlo interactuable
-                wood.setInteractable(true);
+                cactusFruit.setInteractable(true);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }

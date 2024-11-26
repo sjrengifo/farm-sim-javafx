@@ -9,7 +9,7 @@ public class Cactus  extends Obstacle{
     private final double detectionRange = 30.0;
     private int health = 5;
     private Image image;
-    private boolean hasSpawnedWood;
+    private boolean hasSpawnedCactusFruit;
 
     private final double collisionWidth = 10.0;  // Anchura del área de colisión
     private final double collisionHeight = 50.0;
@@ -18,16 +18,16 @@ public class Cactus  extends Obstacle{
     public Cactus(Position position) {
         this.image = new Image(Objects.requireNonNull(Tree.class.getResourceAsStream("/other/Cactus.png")));
         this.position = position;
-        this.hasSpawnedWood = false;
+        this.hasSpawnedCactusFruit = false;
 
     }
 
-    public boolean hasSpawnedWood() {
-        return hasSpawnedWood;
+    public boolean hasSpawnedCactusFruit() {
+        return hasSpawnedCactusFruit;
     }
 
-    public void setHasSpawnedWood(boolean hasSpawnedWood) {
-        this.hasSpawnedWood = hasSpawnedWood;
+    public void setHasSpawnedCactusFruit(boolean hasSpawnedCactusFruit) {
+        this.hasSpawnedCactusFruit = hasSpawnedCactusFruit;
     }
 
     public boolean isNear(Position playerPosition) {
