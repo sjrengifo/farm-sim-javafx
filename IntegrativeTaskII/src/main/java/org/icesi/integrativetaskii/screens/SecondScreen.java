@@ -111,6 +111,11 @@ public class SecondScreen extends BaseScreen {
             checkCollisions(tree);
         }
 
+        // Dibujar ítems
+        //for (Item item : itemsOnScreen) {
+        //    gc.drawImage(item.getIcon(), item.getPosition().getX(), item.getPosition().getY(), blockSize, blockSize);
+        //}
+
         for (Position position : plantedPositions) {
             gc.drawImage(crespoPlant, position.getX(), position.getY(), 64, 64);
         }
