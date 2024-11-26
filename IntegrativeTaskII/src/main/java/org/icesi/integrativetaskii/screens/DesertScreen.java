@@ -29,14 +29,11 @@ public class DesertScreen extends BaseScreen{
     private int portalY = 5;
     private AnimalManagerCamel animalManager;
     private Shovel shovel;
-    private boolean drawPlant = false;
-    private Position plantPosition = null;
-    private int tempAvatarPosX = 0;
-    private int tempAvatarPosY = 0;
     private final List<Position> plantedPositions = new ArrayList<>(); // Lista de posiciones de las plantas
     private static final int BLOCK_SIZE = 64; // Usar un tamaño consistente
     private List<Item> itemsOnScreen;
     private Item selectedItem;
+
 
     private Cactus[] cactuss;
 
@@ -56,6 +53,9 @@ public class DesertScreen extends BaseScreen{
                     {2, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5}
 
             };
+
+        StardewValleyMainController controller = StardewValleyMainController.getInstance();
+        this.inventory = controller.getInventory();
 
         this.avatar = new Avatar(canvas, mapMatrix, BLOCK_SIZE);
         this.portalImage = new Image(getClass().getResourceAsStream("/other/portal.gif"));
@@ -157,7 +157,7 @@ public class DesertScreen extends BaseScreen{
             Shovel shovel = (Shovel) selectedItem;
             drawDurabilityBar(gc, shovel.getDurability());
         }
-        
+
     }
 
     private void drawDurabilityBar(GraphicsContext gc, int durability) {

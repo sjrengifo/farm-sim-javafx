@@ -228,6 +228,11 @@ public class StardewValleyMainController implements Initializable {
             SecondScreen secondScreen = (SecondScreen) screens.get(2);
             secondScreen.setSelectedItem(selectedItem);
         }
+
+        if (StardewValleyMainController.SCREEN == 1) {
+            DesertScreen desertScreen = (DesertScreen) screens.get(1);
+            desertScreen.setSelectedItem(selectedItem);
+        }
     }
 
     public Item getSelectedItem() {
