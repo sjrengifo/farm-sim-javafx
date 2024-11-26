@@ -31,11 +31,14 @@ public class SecondScreen extends BaseScreen {
     private Image portalImage;
     private int portalX = 5;
     private int portalY = 5;
+    private StardewValleyMainController mainController;
+
 
 
 
     public SecondScreen(Canvas canvas) {
         super(canvas);
+        this.mainController = StardewValleyMainController.getInstance();
 
 
         this.mapMatrix = new int[][]{
@@ -177,6 +180,7 @@ public class SecondScreen extends BaseScreen {
                     if (tree != null && calculateDistance(avatar.getPosition(), tree.getPosition()) < 100) {
                         tree.decreaseHealth(); // Reducir vida del árbol
                         axe.decreaseDurability(); // Reducir durabilidad del hacha
+
                         if (axe.isBroken()) {
                             System.out.println("El hacha se ha roto");
                             // removeItemFromInventory(axe); // Elimina el ítem si es necesario
@@ -200,7 +204,27 @@ public class SecondScreen extends BaseScreen {
         }
 
         if (event.getCode() == KeyCode.R){
-            repare(getSelectedItem());
+            repairAxe();
+        }
+    }
+
+    private void repairAxe() {
+        // Encontrar las dos maderas en el inventario y eliminarlas
+        int woodToRemove = 2;
+        for (Slot slot : inventory.getInventorySlots()) {
+            for (Item item : new ArrayList<>(slot.getItems())) {
+                if (item instanceof Wood) {
+                    if (item.getQuantity() >= 2) {
+                        item.setQuantity(item.getQuantity() - woodToRemove); // Eliminar la madera del inventario
+                        repare(getSelectedItem());
+                        mainController.updateAvailableSlotsUI();
+                        if (item.getQuantity() <= 0) {
+                            //slot.setItem(null);
+                            //slot.removeItem(item); // Eliminar la madera del inventario
+                        }
+                    }
+                }
+            }
         }
     }
 

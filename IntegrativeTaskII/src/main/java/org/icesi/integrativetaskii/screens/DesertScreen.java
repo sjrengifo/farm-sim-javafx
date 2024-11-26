@@ -236,7 +236,7 @@ public class DesertScreen extends BaseScreen{
         }
 
         if (event.getCode() == KeyCode.C) {
-            if (selectedItem instanceof Axe && !shovel.isBroken()) {
+            if (selectedItem instanceof Shovel && !shovel.isBroken()) {
                 List<Cactus> remainingCactuss = new ArrayList<>(); // Lista temporal
 
                 for (Cactus cactus : cactuss) {
